@@ -313,14 +313,32 @@ function pollHost() {
   });
 }
 
+function playVictoryFanfare() {
+  if (!sn || !ac) return;
+  for (let i = 0; i < 12; i++) {
+    setTimeout(function() { drum(i % 2 === 0); }, i * 80);
+  }
+  const fanfare = "523.25,659.25,783.99,1046.50,783.99,1046.50".split(",").map(Number);
+  const times = "1000,1150,1300,1450,1750,1950".split(",").map(Number);
+  const durs = "0.15,0.15,0.15,0.28,0.18,0.65".split(",").map(Number);
+  for (let j = 0; j < fanfare.length; j++) {
+    setTimeout(function() {
+      tn(fanfare.at(j), durs.at(j), 'sawtooth', 0.28);
+      tn(fanfare.at(j) / 2, durs.at(j), 'triangle', 0.25);
+    }, times.at(j));
+  }
+}
+
 function hostStartLevel() {
   fbApi('/rooms/' + roomPin, 'PATCH', { state: 'playing', level: li }).then(function() {
     document.getElementById('hl-title').textContent = 'กำลังแข่งขัน Level ' + (li + 1) + '...';
     sw('s-host-live');
+    sb();
   });
 }
 
 function hostEndLevel() {
+  clearInterval(bg);
   const isFinal = (li >= L.length - 1);
   fbApi('/rooms/' + roomPin, 'PATCH', { state: isFinal ? 'finished' : 'leaderboard' }).then(function() {
     fbApi('/rooms/' + roomPin + '/players').then(function(pObj) {
@@ -331,7 +349,14 @@ function hostEndLevel() {
 }
 
 function showLeaderboard(list, isFinal) {
-  tn(523, 0.2, 'triangle', 0.25); setTimeout(function() { tn(784, 0.3, 'triangle', 0.25); }, 150);
+  clearInterval(bg);
+  if (isFinal) {
+    playVictoryFanfare();
+  } else {
+    tn(523, 0.15, 'sawtooth', 0.25);
+    setTimeout(function() { tn(659, 0.15, 'sawtooth', 0.25); }, 120);
+    setTimeout(function() { tn(784, 0.35, 'sawtooth', 0.28); }, 240);
+  }
   sw('s-podium');
   document.getElementById('pod-title').textContent = isFinal ? '🏆 แท่นรับรางวัลผู้ชนะ! 🏆' : '📊 ตารางคะแนนหลังจบ Level ' + (li + 1);
   const podBox = document.getElementById('pod-box');
