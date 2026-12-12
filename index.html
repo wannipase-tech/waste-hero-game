@@ -3,19 +3,34 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>เกมคัดแยกขยะ 50 รายการ</title>
+<title>เกมคัดแยกขยะ 50 รายการ (Kahoot Multiplayer)</title>
 <style>
   * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; user-select: none; }
   body { margin: 0; background: linear-gradient(135deg, #1a237e, #311b92, #004d40); color: #fff; min-height: 100vh; display: flex; flex-direction: column; }
-  .s { display: none; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; text-align: center; }
+  .s { display: none; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 18px; text-align: center; }
   .s.on { display: flex; }
-  .box { background: #fff; color: #263238; padding: 25px; border-radius: 24px; max-width: 500px; width: 100%; box-shadow: 0 15px 40px rgba(0,0,0,.4); }
-  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0; text-align: left; }
-  .it { background: #f1f8e9; padding: 10px 12px; border-radius: 12px; border: 2px solid #43a047; font-size: .92rem; cursor: pointer; text-align: left; color: #1b5e20; transition: transform .1s; }
-  .it:active { transform: scale(0.97); }
-  .btn { background: linear-gradient(135deg, #00c853, #009624); color: #fff; border: none; padding: 15px; font-size: 1.15rem; font-weight: 700; border-radius: 50px; cursor: pointer; box-shadow: 0 5px 0 #00600f; width: 100%; margin-top: 8px; }
+  .box { background: #fff; color: #263238; padding: 24px; border-radius: 24px; max-width: 560px; width: 100%; box-shadow: 0 15px 40px rgba(0,0,0,.4); }
+  .btn { background: linear-gradient(135deg, #00c853, #009624); color: #fff; border: none; padding: 14px; font-size: 1.1rem; font-weight: 700; border-radius: 50px; cursor: pointer; box-shadow: 0 5px 0 #00600f; width: 100%; margin-top: 10px; }
   .btn:active { transform: translateY(3px); }
+  .btn-blue { background: linear-gradient(135deg, #2979ff, #1565c0); box-shadow: 0 5px 0 #0d47a1; }
+  .btn-gold { background: linear-gradient(135deg, #ffab00, #ff6f00); color: #212121; box-shadow: 0 5px 0 #e65100; }
   .btn-home { background: #eceff1; color: #37474f; box-shadow: 0 4px 0 #b0bec5; }
+  input { width: 100%; padding: 13px; border: 2px solid #cfd8dc; border-radius: 14px; font-size: 1.1rem; text-align: center; font-weight: 700; margin-top: 8px; outline: none; }
+  input:focus { border-color: #2979ff; }
+  .pin-box { background: #e8f5e9; border: 3px dashed #2e7d32; padding: 14px; border-radius: 18px; margin: 12px 0; }
+  .pin-num { font-size: 2.8rem; font-weight: 900; color: #1b5e20; letter-spacing: 6px; }
+  .players-list { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-height: 180px; overflow-y: auto; margin: 12px 0; padding: 8px; background: #f5f5f5; border-radius: 14px; }
+  .p-tag { background: #3949ab; color: #fff; padding: 6px 14px; border-radius: 20px; font-weight: 700; font-size: .95rem; }
+  .lb-row { display: flex; justify-content: space-between; align-items: center; background: #f1f8e9; padding: 10px 16px; border-radius: 12px; margin-bottom: 8px; font-weight: 700; font-size: 1.05rem; }
+  .lb-row.top1 { background: #fff8e1; border: 2px solid #ffb300; }
+  .podium { display: flex; align-items: flex-end; justify-content: center; gap: 10px; margin: 20px 0 10px; height: 210px; }
+  .pod-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+  .pod-name { font-weight: 800; font-size: .95rem; color: #1a237e; margin-bottom: 4px; word-break: break-word; }
+  .pod-pts { font-size: .8rem; color: #546e7a; margin-bottom: 6px; font-weight: 700; }
+  .pod-bar { width: 100%; border-radius: 14px 14px 0 0; color: #fff; font-weight: 900; font-size: 1.6rem; display: flex; align-items: center; justify-content: center; box-shadow: 0 5px 15px rgba(0,0,0,.2); }
+  .bar-1 { height: 135px; background: linear-gradient(180deg, #ffd54f, #ff8f00); }
+  .bar-2 { height: 100px; background: linear-gradient(180deg, #cfd8dc, #78909c); }
+  .bar-3 { height: 75px; background: linear-gradient(180deg, #d7ccc8, #8d6e63); }
   .bar { background: rgba(0,0,0,.4); padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; width: 100%; flex-wrap: wrap; gap: 6px; }
   .p { background: rgba(255,255,255,.2); padding: 5px 12px; border-radius: 20px; font-weight: 700; font-size: .9rem; }
   .tw { width: 100%; height: 8px; background: rgba(255,255,255,.2); }
@@ -31,22 +46,75 @@
   .by { background: #f9a825; color: #212121; box-shadow: 0 5px 0 #f57f17; }
   .bb { background: #1565c0; box-shadow: 0 5px 0 #0d47a1; }
   .br { background: #c62828; box-shadow: 0 5px 0 #8e0000; }
-  .fb { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; font-size: 1.75rem; font-weight: 800; z-index: 50; background: rgba(0,0,0,.82); padding: 24px; white-space: pre-line; line-height: 1.45; }
+  .fb { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; font-size: 1.65rem; font-weight: 800; z-index: 50; background: rgba(0,0,0,.84); padding: 24px; white-space: pre-line; line-height: 1.45; }
 </style>
 </head>
 <body>
-<div class="s on" id="s1">
+<div class="s on" id="s-mode">
   <div class="box">
-    <div style="font-size:3rem">♻️⚔️</div>
-    <h1 style="margin:5px 0;color:#1b5e20;font-size:1.5rem">ภารกิจคัดแยกขยะ 50 ชิ้น</h1>
-    <p style="color:#546e7a;font-size:.9rem;margin-bottom:10px">คลิกเลือกด่านที่ต้องการเล่น หรือเริ่มตั้งแต่ Level 1</p>
-    <div class="g2">
-      <button type="button" class="it" onclick="go(0)"><b>▶ Level 1: 5 ชิ้น</b><br><small>ระดับเริ่มต้น (ง่าย)</small></button>
-      <button type="button" class="it" onclick="go(1)"><b>▶ Level 2: 10 ชิ้น</b><br><small>ระดับฝึกฝน (ปานกลาง)</small></button>
-      <button type="button" class="it" onclick="go(2)"><b>▶ Level 3: 15 ชิ้น</b><br><small>ระดับชำนาญ (ท้าทาย)</small></button>
-      <button type="button" class="it" onclick="go(3)"><b>▶ Level 4: 20 ชิ้น</b><br><small>ระดับปรมาจารย์ (จัดเต็ม)</small></button>
+    <div style="font-size:3.2rem">♻️🏆</div>
+    <h1 style="margin:5px 0;color:#1b5e20;font-size:1.55rem">ศึกคัดแยกขยะ 50 ชิ้น</h1>
+    <p style="color:#546e7a;font-size:.95rem">เลือกโหมดการเล่นเพื่อแข่งขันในห้องเรียน</p>
+    <button type="button" class="btn btn-gold" onclick="createRoom()">👑 สร้างห้องแข่งขัน (สำหรับคุณครู)</button>
+    <button type="button" class="btn btn-blue" onclick="sw('s-join')">🎮 เข้าร่วมแข่งขัน (สำหรับนักเรียน)</button>
+    <button type="button" class="btn btn-home" onclick="startSolo()">👤 ซ้อมเล่นคนเดียว (Solo Mode)</button>
+  </div>
+</div>
+
+<div class="s" id="s-join">
+  <div class="box">
+    <h2 style="margin:0;color:#1565c0">🎮 เข้าร่วมห้องแข่งขัน</h2>
+    <input type="tel" id="in-pin" maxlength="6" placeholder="กรอกรหัสห้อง 6 หลัก">
+    <input type="text" id="in-name" maxlength="15" placeholder="พิมพ์ชื่อเล่นของคุณ">
+    <button type="button" class="btn btn-blue" onclick="joinRoom()">🚀 เข้าสู่ห้องเกม!</button>
+    <button type="button" class="btn btn-home" onclick="sw('s-mode')">⬅️ กลับ</button>
+  </div>
+</div>
+
+<div class="s" id="s-wait">
+  <div class="box">
+    <div style="font-size:3rem">⏳</div>
+    <h2 style="color:#1b5e20;margin:8px 0" id="wait-title">เข้าห้องสำเร็จแล้ว!</h2>
+    <p style="color:#546e7a" id="wait-msg">รอคุณครูกดเริ่ม Level 1 บนหน้าจอใหญ่...</p>
+    <div class="pin-box"><b style="color:#2e7d32">คะแนนสะสมของคุณ: <span id="wait-score">0</span></b></div>
+  </div>
+</div>
+
+<div class="s" id="s-host">
+  <div class="box">
+    <span style="background:#ffab00;color:#000;padding:4px 12px;border-radius:12px;font-weight:800;font-size:.85rem">หน้าจอคุณครู (HOST)</span>
+    <div class="pin-box">
+      <div style="font-size:.85rem;color:#2e7d32;font-weight:700">รหัสเข้าห้อง (Game PIN)</div>
+      <div class="pin-num" id="host-pin">------</div>
     </div>
-    <button type="button" class="btn" onclick="go(0)">🔊 เริ่มเล่นต่อเนื่องตั้งแต่ Level 1</button>
+    <div style="font-weight:700;color:#263238">ผู้เข้าร่วมในห้อง (<span id="host-pcount">0</span> คน)</div>
+    <div class="players-list" id="host-plist">กำลังรอผู้เล่น...</div>
+    <button type="button" class="btn" id="host-start-btn" onclick="hostStartLevel()">▶️ เริ่มการแข่งขัน Level 1 (5 ชิ้น)</button>
+    <button type="button" class="btn btn-home" onclick="exitHost()">🏠 ปิดห้อง / กลับหน้าแรก</button>
+  </div>
+</div>
+
+<div class="s" id="s-host-live">
+  <div class="box">
+    <h2 style="color:#1a237e;margin:0" id="hl-title">กำลังแข่งขัน Level 1...</h2>
+    <p style="color:#546e7a;font-size:.9rem">ตารางคะแนนเรียลไทม์ (อัปเดตอัตโนมัติ)</p>
+    <div id="hl-board" style="max-height:280px;overflow-y:auto;margin:12px 0"></div>
+    <button type="button" class="btn btn-gold" onclick="hostEndLevel()">📊 สรุปคะแนนประจำด่านนี้</button>
+  </div>
+</div>
+
+<div class="s" id="s-podium">
+  <div class="box">
+    <div style="font-size:2.5rem">🏆🎉</div>
+    <h2 style="margin:0;color:#1b5e20" id="pod-title">สรุปอันดับคะแนน</h2>
+    <div class="podium" id="pod-box" style="display:none">
+      <div class="pod-col"><div class="pod-name" id="p2-n">-</div><div class="pod-pts" id="p2-s">0</div><div class="pod-bar bar-2">2</div></div>
+      <div class="pod-col"><div style="font-size:1.5rem">👑</div><div class="pod-name" id="p1-n">-</div><div class="pod-pts" id="p1-s">0</div><div class="pod-bar bar-1">1</div></div>
+      <div class="pod-col"><div class="pod-name" id="p3-n">-</div><div class="pod-pts" id="p3-s">0</div><div class="pod-bar bar-3">3</div></div>
+    </div>
+    <div id="pod-list" style="max-height:190px;overflow-y:auto;margin:10px 0"></div>
+    <button type="button" class="btn" id="pod-next-btn" onclick="hostNextLevel()">ไปด่านถัดไป ➡️</button>
+    <button type="button" class="btn btn-home" onclick="exitHost()">🏠 กลับหน้าแรก</button>
   </div>
 </div>
 
@@ -59,7 +127,7 @@
     </div>
     <div style="display:flex;gap:6px">
       <button type="button" onclick="tog()" id="ub" style="border:none;padding:5px 12px;border-radius:16px;font-weight:700;cursor:pointer">🔊 เปิดเสียง</button>
-      <button type="button" onclick="goHome()" style="border:none;padding:5px 12px;border-radius:16px;font-weight:700;cursor:pointer;background:#eceff1;color:#263238">🏠 หน้าแรก</button>
+      <button type="button" onclick="exitHost()" style="border:none;padding:5px 12px;border-radius:16px;font-weight:700;cursor:pointer;background:#eceff1;color:#263238">🏠 ออก</button>
     </div>
   </div>
   <div class="tw"><div class="tb" id="ut"></div></div>
@@ -77,19 +145,10 @@
     </div>
   </div>
 </div>
-
-<div class="s" id="s3">
-  <div class="box">
-    <div style="font-size:3rem" id="ri">🎉</div>
-    <h2 id="rt" style="margin:5px 0;color:#1a237e">ผ่านด่านแล้ว!</h2>
-    <div style="font-size:2.4rem;font-weight:800;color:#00c853;margin:8px 0" id="rs">0</div>
-    <p id="rm" style="color:#546e7a;margin-bottom:16px"></p>
-    <button type="button" class="btn" id="rb">ไปด่านถัดไป ➡️</button>
-    <button type="button" class="btn btn-home" onclick="goHome()">🏠 กลับหน้าแรก (เลือกด่านใหม่)</button>
-  </div>
-</div>
 <div class="fb" id="uf"></div>
 <script>
+const DB_URL = "https://firebasedatabase.app";
+
 const raw = [
   "เปลือกกล้วย:w:🍌:1:ย่อยสลายได้ตามธรรมชาติ นำไปทำปุ๋ยหมักได้",
   "ขวดสบู่ปั๊มพลาสติก (ล้างแล้ว):r:🧴:1:พลาสติก HDPE สะอาด นำไปหลอมรีไซเคิลได้",
@@ -142,6 +201,7 @@ const raw = [
   "ปรอทวัดไข้แตก:h:🌡️:3:มีสารปรอท ซึ่งเป็นโลหะหนักที่เป็นพิษร้ายแรง",
   "เข็มฉีดยาใช้แล้ว:h:💉:3:ขยะติดเชื้อและของมีคมอันตราย ต้องแยกทิ้งเฉพาะ"
 ].join("|");
+
 const D = raw.split("|").map(function(s, i) {
   const a = s.split(":");
   return { id: i, n: a.at(0), t: a.at(1), i: a.at(2), d: Number(a.at(3)), desc: a.at(4) };
@@ -155,6 +215,8 @@ const L = new Array(
 );
 
 let li = 0, it = new Array(), ii = 0, sc = 0, cb = 0, ok = 0, us = new Set(), tl = 10, tm = 10, ti = null, lk = 0, ac = null, sn = 1, bg = null, st = 0;
+let mode = 'solo', roomPin = '', playerId = '', playerName = '', syncInt = null, lastState = '';
+
 const nt = "146.8,146.8,174.6,196.0,220.0,220.0,196.0,174.6,146.8,146.8,220.0,261.6,293.7,261.6,220.0,196.0".split(",").map(Number);
 const bass = "73.4,73.4,87.3,98.0,110.0,110.0,98.0,87.3".split(",").map(Number);
 
@@ -206,11 +268,131 @@ function tog() {
   } else clearInterval(bg);
 }
 
-function goHome() { clearInterval(ti); clearInterval(bg); sw('s1'); }
 function sw(i) { document.querySelectorAll('.s').forEach(function(e) { e.classList.remove('on'); }); document.getElementById(i).classList.add('on'); }
-function go(startLvl) {
+function exitHost() { clearInterval(ti); clearInterval(bg); clearInterval(syncInt); mode = 'solo'; sw('s-mode'); }
+
+function fbApi(path, method, data) {
+  const opt = { method: method || 'GET' };
+  if (data) opt.body = JSON.stringify(data);
+  return fetch(DB_URL + path + '.json', opt).then(function(r) { return r.json(); });
+}
+function createRoom() {
   try { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) {}
-  li = (typeof startLvl === 'number') ? startLvl : 0; sc = 0; cb = 0; us.clear(); sl();
+  mode = 'host'; li = 0;
+  roomPin = String(Math.floor(100000 + Math.random() * 900000));
+  document.getElementById('host-pin').textContent = roomPin;
+  document.getElementById('host-start-btn').textContent = '▶️ เริ่มการแข่งขัน Level 1 (5 ชิ้น)';
+  fbApi('/rooms/' + roomPin, 'PUT', { state: 'lobby', level: 0, players: {} }).then(function() {
+    sw('s-host');
+    clearInterval(syncInt);
+    syncInt = setInterval(pollHost, 1500);
+  });
+}
+
+function pollHost() {
+  fbApi('/rooms/' + roomPin).then(function(room) {
+    if (!room) return;
+    const pObj = room.players || {};
+    const list = Object.values(pObj).sort(function(a, b) { return b.score - a.score; });
+    document.getElementById('host-pcount').textContent = list.length;
+    if (room.state === 'lobby') {
+      document.getElementById('host-plist').innerHTML = list.length ? list.map(function(p) { return '<span class="p-tag">' + p.name + '</span>'; }).join('') : 'กำลังรอผู้เล่น...';
+    } else if (room.state === 'playing') {
+      document.getElementById('hl-board').innerHTML = list.map(function(p, idx) {
+        return '<div class="lb-row ' + (idx === 0 ? 'top1' : '') + '"><span>' + (idx + 1) + '. ' + p.name + '</span><span>' + p.score.toLocaleString() + ' คะแนน</span></div>';
+      }).join('');
+    }
+  });
+}
+
+function hostStartLevel() {
+  fbApi('/rooms/' + roomPin, 'PATCH', { state: 'playing', level: li }).then(function() {
+    document.getElementById('hl-title').textContent = 'กำลังแข่งขัน Level ' + (li + 1) + '...';
+    sw('s-host-live');
+  });
+}
+
+function hostEndLevel() {
+  const isFinal = (li >= L.length - 1);
+  fbApi('/rooms/' + roomPin, 'PATCH', { state: isFinal ? 'finished' : 'leaderboard' }).then(function() {
+    fbApi('/rooms/' + roomPin + '/players').then(function(pObj) {
+      const list = Object.values(pObj || {}).sort(function(a, b) { return b.score - a.score; });
+      showLeaderboard(list, isFinal);
+    });
+  });
+}
+
+function showLeaderboard(list, isFinal) {
+  tn(523, 0.2, 'triangle', 0.25); setTimeout(function() { tn(784, 0.3, 'triangle', 0.25); }, 150);
+  sw('s-podium');
+  document.getElementById('pod-title').textContent = isFinal ? '🏆 แท่นรับรางวัลผู้ชนะ! 🏆' : '📊 ตารางคะแนนหลังจบ Level ' + (li + 1);
+  const podBox = document.getElementById('pod-box');
+  if (isFinal && list.length > 0) {
+    podBox.style.display = 'flex';
+    document.getElementById('p1-n').textContent = list.at(0) ? list.at(0).name : '-';
+    document.getElementById('p1-s').textContent = list.at(0) ? list.at(0).score.toLocaleString() : '0';
+    document.getElementById('p2-n').textContent = list.at(1) ? list.at(1).name : '-';
+    document.getElementById('p2-s').textContent = list.at(1) ? list.at(1).score.toLocaleString() : '0';
+    document.getElementById('p3-n').textContent = list.at(2) ? list.at(2).name : '-';
+    document.getElementById('p3-s').textContent = list.at(2) ? list.at(2).score.toLocaleString() : '0';
+  } else {
+    podBox.style.display = 'none';
+  }
+  document.getElementById('pod-list').innerHTML = list.map(function(p, idx) {
+    return '<div class="lb-row ' + (idx === 0 ? 'top1' : '') + '"><span>อันดับ ' + (idx + 1) + ' : ' + p.name + '</span><span>' + p.score.toLocaleString() + '</span></div>';
+  }).join('');
+  const nextBtn = document.getElementById('pod-next-btn');
+  if (mode === 'host' && !isFinal) {
+    nextBtn.style.display = 'block';
+    nextBtn.textContent = '▶️ เริ่มด่านถัดไป Level ' + (li + 2) + ' ➡️';
+  } else {
+    nextBtn.style.display = 'none';
+  }
+}
+
+function hostNextLevel() {
+  li++;
+  hostStartLevel();
+}
+
+function joinRoom() {
+  const pin = document.getElementById('in-pin').value.trim();
+  const name = document.getElementById('in-name').value.trim();
+  if (pin.length !== 6 || !name) { alert('กรุณากรอกรหัสห้อง 6 หลักและชื่อเล่นให้ครบครับ'); return; }
+  try { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) {}
+  fbApi('/rooms/' + pin).then(function(room) {
+    if (!room) { alert('ไม่พบรหัสห้องนี้ กรุณาตรวจสอบตัวเลขอีกครั้ง'); return; }
+    mode = 'player'; roomPin = pin; playerName = name; sc = 0; cb = 0; us.clear(); lastState = '';
+    playerId = 'p_' + Date.now() + '_' + Math.floor(Math.random() * 999);
+    fbApi('/rooms/' + pin + '/players/' + playerId, 'PUT', { name: playerName, score: 0 }).then(function() {
+      document.getElementById('wait-title').textContent = 'สวัสดี ' + playerName + '!';
+      sw('s-wait');
+      clearInterval(syncInt);
+      syncInt = setInterval(pollPlayer, 1200);
+    });
+  });
+}
+
+function pollPlayer() {
+  fbApi('/rooms/' + roomPin).then(function(room) {
+    if (!room) return;
+    const key = room.state + '_' + room.level;
+    if (key === lastState) return;
+    lastState = key;
+    if (room.state === 'playing') {
+      li = room.level;
+      sl();
+    } else if (room.state === 'leaderboard' || room.state === 'finished') {
+      clearInterval(ti); clearInterval(bg);
+      const list = Object.values(room.players || {}).sort(function(a, b) { return b.score - a.score; });
+      showLeaderboard(list, room.state === 'finished');
+    }
+  });
+}
+
+function startSolo() {
+  try { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) {}
+  mode = 'solo'; li = 0; sc = 0; cb = 0; us.clear(); sl();
 }
 
 function sl() {
@@ -257,7 +439,9 @@ function ans(s) {
     if (x.t === 'g') txt = 'ขยะทั่วไป (น้ำเงิน)';
     fb('❌ ผิด! ต้องทิ้ง ' + txt + '\n(' + x.desc + ')', '#ff1744');
   }
-  uu(); setTimeout(function() { ii++; ni(); }, 2200);
+  uu();
+  if (mode === 'player') fbApi('/rooms/' + roomPin + '/players/' + playerId, 'PATCH', { score: sc });
+  setTimeout(function() { ii++; ni(); }, 2200);
 }
 
 function to() {
@@ -281,27 +465,21 @@ function uu() {
 
 function el() {
   clearInterval(bg);
-  tn(523, 0.2, 'triangle', 0.25);
-  setTimeout(function() { tn(659, 0.2, 'triangle', 0.25); }, 120);
-  setTimeout(function() { tn(784, 0.2, 'triangle', 0.25); }, 240);
-  setTimeout(function() { tn(1046, 0.3, 'triangle', 0.25); }, 360);
-  const c = L.at(li); sw('s3');
-  document.getElementById('rs').textContent = sc.toLocaleString() + ' คะแนน';
-  document.getElementById('rm').textContent = 'แยกถูก ' + ok + ' จาก ' + c.c + ' ชิ้นในด่านนี้';
-  const b = document.getElementById('rb');
-  if (li < L.length - 1) {
-    const nxt = L.at(li + 1);
-    document.getElementById('ri').textContent = '🎉';
-    document.getElementById('rt').textContent = 'ผ่าน Level ' + c.l + ' แล้ว!';
-    b.style.display = 'block';
-    b.textContent = 'ลุยต่อ Level ' + nxt.l + ' (' + nxt.c + ' ชิ้น) ➡️';
-    b.onclick = function() { li++; sl(); };
+  tn(523, 0.2, 'triangle', 0.25); setTimeout(function() { tn(784, 0.3, 'triangle', 0.25); }, 150);
+  if (mode === 'player') {
+    document.getElementById('wait-title').textContent = 'จบ Level ' + (li + 1) + ' แล้ว!';
+    document.getElementById('wait-msg').textContent = 'ดูอันดับคะแนนของคุณบนหน้าจอคุณครูได้เลย...';
+    document.getElementById('wait-score').textContent = sc.toLocaleString();
+    sw('s-wait');
   } else {
-    document.getElementById('ri').textContent = '🏆';
-    document.getElementById('rt').textContent = 'VICTORY! พิชิตครบ 50 ชิ้น!';
-    b.style.display = 'block';
-    b.textContent = '🔄 เล่นใหม่อีกครั้ง';
-    b.onclick = function() { go(0); };
+    const soloList = new Array({ name: 'คุณ (Solo)', score: sc });
+    showLeaderboard(soloList, li >= L.length - 1);
+    const b = document.getElementById('pod-next-btn');
+    if (li < L.length - 1) {
+      b.style.display = 'block';
+      b.textContent = 'ลุยต่อ Level ' + (li + 2) + ' ➡️';
+      b.onclick = function() { li++; sl(); };
+    }
   }
 }
 </script>
