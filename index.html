@@ -142,7 +142,6 @@ const raw = [
   "ปรอทวัดไข้แตก:h:🌡️:3:มีสารปรอท ซึ่งเป็นโลหะหนักที่เป็นพิษร้ายแรง",
   "เข็มฉีดยาใช้แล้ว:h:💉:3:ขยะติดเชื้อและของมีคมอันตราย ต้องแยกทิ้งเฉพาะ"
 ].join("|");
-
 const D = raw.split("|").map(function(s, i) {
   const a = s.split(":");
   return { id: i, n: a.at(0), t: a.at(1), i: a.at(2), d: Number(a.at(3)), desc: a.at(4) };
@@ -156,7 +155,6 @@ const L = new Array(
 );
 
 let li = 0, it = new Array(), ii = 0, sc = 0, cb = 0, ok = 0, us = new Set(), tl = 10, tm = 10, ti = null, lk = 0, ac = null, sn = 1, bg = null, st = 0;
-
 const nt = "146.8,146.8,174.6,196.0,220.0,220.0,196.0,174.6,146.8,146.8,220.0,261.6,293.7,261.6,220.0,196.0".split(",").map(Number);
 const bass = "73.4,73.4,87.3,98.0,110.0,110.0,98.0,87.3".split(",").map(Number);
 
@@ -164,9 +162,7 @@ function tn(f, d, t = 'sawtooth', v = 0.14) {
   if (!sn || !ac) return;
   try {
     const o = ac.createOscillator(), g = ac.createGain(), flt = ac.createBiquadFilter();
-    flt.type = 'lowpass';
-    flt.frequency.value = 1400;
-    o.type = t;
+    flt.type = 'lowpass'; flt.frequency.value = 1400; o.type = t;
     o.frequency.setValueAtTime(f, ac.currentTime);
     g.gain.setValueAtTime(v, ac.currentTime);
     g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + d);
@@ -194,12 +190,8 @@ function sb() {
   bg = setInterval(function() {
     if (!sn) return;
     tn(nt.at(st % 16), 0.18, 'sawtooth', 0.13);
-    if (st % 2 === 0) {
-      tn(bass.at((st / 2) % 8), 0.25, 'square', 0.15);
-      drum(true);
-    } else {
-      drum(false);
-    }
+    if (st % 2 === 0) { tn(bass.at((st / 2) % 8), 0.25, 'square', 0.15); drum(true); }
+    else { drum(false); }
     if (st % 4 === 3) setTimeout(function() { drum(false); }, 95);
     st++;
   }, 190);
@@ -214,27 +206,17 @@ function tog() {
   } else clearInterval(bg);
 }
 
-function goHome() {
-  clearInterval(ti); clearInterval(bg);
-  sw('s1');
-}
-
-function sw(i) {
-  document.querySelectorAll('.s').forEach(function(e) { e.classList.remove('on'); });
-  document.getElementById(i).classList.add('on');
-}
-
+function goHome() { clearInterval(ti); clearInterval(bg); sw('s1'); }
+function sw(i) { document.querySelectorAll('.s').forEach(function(e) { e.classList.remove('on'); }); document.getElementById(i).classList.add('on'); }
 function go(startLvl) {
   try { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) {}
-  li = (typeof startLvl === 'number') ? startLvl : 0;
-  sc = 0; cb = 0; us.clear(); sl();
+  li = (typeof startLvl === 'number') ? startLvl : 0; sc = 0; cb = 0; us.clear(); sl();
 }
 
 function sl() {
   const c = L.at(li); ok = 0; ii = 0;
   const p = D.filter(function(o) { return !us.has(o.id) && o.d <= c.d; }).sort(function() { return Math.random() - 0.5; });
-  it = p.slice(0, c.c);
-  it.forEach(function(o) { us.add(o.id); });
+  it = p.slice(0, c.c); it.forEach(function(o) { us.add(o.id); });
   document.getElementById('ul').textContent = 'Level ' + c.l;
   uu(); sw('s2'); sb(); ni();
 }
@@ -242,8 +224,7 @@ function sl() {
 function ni() {
   const c = L.at(li);
   if (ii >= it.length) { el(); return; }
-  lk = 0;
-  const x = it.at(ii);
+  lk = 0; const x = it.at(ii);
   document.getElementById('ui').textContent = x.i;
   document.getElementById('un').textContent = x.n;
   document.getElementById('un2').textContent = 'ชิ้นที่ ' + (ii + 1) + ' / ' + it.length;
@@ -253,27 +234,23 @@ function ni() {
 
 function ut() {
   const p = Math.max(0, (tl / tm) * 100), b = document.getElementById('ut');
-  b.style.width = p + '%';
-  b.style.background = p > 50 ? '#00e676' : p > 25 ? '#ffea00' : '#ff1744';
+  b.style.width = p + '%'; b.style.background = p > 50 ? '#00e676' : p > 25 ? '#ffea00' : '#ff1744';
 }
 
 function ans(s) {
   if (lk) return;
-  lk = 1; clearInterval(ti);
-  const x = it.at(ii);
+  lk = 1; clearInterval(ti); const x = it.at(ii);
   if (s === x.t) {
     cb++; ok++;
     const pt = (500 + Math.round((tl / tm) * 500)) * Math.min(cb, 5);
-    sc += pt;
-    tn(523, 0.1, 'sine', 0.25); setTimeout(function() { tn(784, 0.25, 'sine', 0.3); }, 100);
+    sc += pt; tn(523, 0.1, 'sine', 0.25); setTimeout(function() { tn(784, 0.25, 'sine', 0.3); }, 100);
     let killTxt = '✅ ถูกต้อง! +' + pt;
     if (cb === 2) killTxt = '⚔️ DOUBLE KILL! +' + pt;
     else if (cb === 3) killTxt = '🔥 TRIPLE KILL! +' + pt;
     else if (cb >= 4) killTxt = '👑 MEGA KILL! +' + pt;
     fb(killTxt + '\n(' + x.desc + ')', '#00e676');
   } else {
-    cb = 0;
-    tn(160, 0.35, 'sawtooth', 0.25);
+    cb = 0; tn(160, 0.35, 'sawtooth', 0.25);
     let txt = 'ขยะอันตราย (แดง)';
     if (x.t === 'w') txt = 'ขยะเปียก (เขียว)';
     if (x.t === 'r') txt = 'รีไซเคิล (เหลือง)';
@@ -286,8 +263,7 @@ function ans(s) {
 function to() {
   if (lk) return;
   lk = 1; cb = 0; tn(160, 0.35, 'sawtooth', 0.25); uu();
-  fb('⏰ หมดเวลา!', '#ff9100');
-  setTimeout(function() { ii++; ni(); }, 1200);
+  fb('⏰ หมดเวลา!', '#ff9100'); setTimeout(function() { ii++; ni(); }, 1200);
 }
 
 function fb(t, c) {
@@ -309,8 +285,7 @@ function el() {
   setTimeout(function() { tn(659, 0.2, 'triangle', 0.25); }, 120);
   setTimeout(function() { tn(784, 0.2, 'triangle', 0.25); }, 240);
   setTimeout(function() { tn(1046, 0.3, 'triangle', 0.25); }, 360);
-  const c = L.at(li);
-  sw('s3');
+  const c = L.at(li); sw('s3');
   document.getElementById('rs').textContent = sc.toLocaleString() + ' คะแนน';
   document.getElementById('rm').textContent = 'แยกถูก ' + ok + ' จาก ' + c.c + ' ชิ้นในด่านนี้';
   const b = document.getElementById('rb');
@@ -319,3 +294,16 @@ function el() {
     document.getElementById('ri').textContent = '🎉';
     document.getElementById('rt').textContent = 'ผ่าน Level ' + c.l + ' แล้ว!';
     b.style.display = 'block';
+    b.textContent = 'ลุยต่อ Level ' + nxt.l + ' (' + nxt.c + ' ชิ้น) ➡️';
+    b.onclick = function() { li++; sl(); };
+  } else {
+    document.getElementById('ri').textContent = '🏆';
+    document.getElementById('rt').textContent = 'VICTORY! พิชิตครบ 50 ชิ้น!';
+    b.style.display = 'block';
+    b.textContent = '🔄 เล่นใหม่อีกครั้ง';
+    b.onclick = function() { go(0); };
+  }
+}
+</script>
+</body>
+</html>
