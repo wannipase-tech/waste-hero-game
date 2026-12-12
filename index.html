@@ -533,3 +533,42 @@ function fb(t, c) {
 
 function uu() {
   document.getElementById('us').textContent = 'คะแนน: ' + sc.toLocaleString();
+function uu() {
+  document.getElementById('us').textContent = 'คะแนน: ' + sc.toLocaleString();
+  const c = document.getElementById('uc');
+  if (cb >= 2) { c.style.display = 'inline-block'; c.textContent = '🔥 x' + Math.min(cb, 5); }
+  else c.style.display = 'none';
+}
+
+function el() {
+  clearInterval(bg);
+  if (mode === 'player') {
+    tn(523, 0.2, 'triangle', 0.25); setTimeout(function() { tn(784, 0.3, 'triangle', 0.25); }, 150);
+    document.getElementById('wait-title').textContent = 'จบ Level ' + (li + 1) + ' แล้ว!';
+    document.getElementById('wait-msg').textContent = 'ดูอันดับคะแนนของคุณบนหน้าจออาจารย์ได้เลย...';
+    document.getElementById('wait-score').textContent = sc.toLocaleString();
+    sw('s-wait');
+  } else {
+    const soloList = new Array({ name: 'คุณ (Solo)', score: sc });
+    showLeaderboard(soloList, li >= L.length - 1);
+    const b = document.getElementById('pod-next-btn');
+    if (li < L.length - 1) {
+      b.style.display = 'block';
+      b.textContent = 'ลุยต่อ Level ' + (li + 2) + ' ➡️';
+      b.onclick = function() { li++; sl(); };
+    }
+  }
+}
+
+window.addEventListener('DOMContentLoaded', function() {
+  const urlPin = new URLSearchParams(window.location.search).get('pin');
+  if (urlPin && urlPin.length === 6) {
+    document.getElementById('in-pin').value = urlPin;
+    document.getElementById('in-pin').readOnly = true;
+    sw('s-join');
+    document.getElementById('in-name').focus();
+  }
+});
+</script>
+</body>
+</html>
