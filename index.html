@@ -313,50 +313,53 @@ function pollHost() {
   });
 }
 
+function playFirework() {
+  if (!sn || !ac) return;
+  try {
+    const bufSize = ac.sampleRate * 0.45;
+    const buf = ac.createBuffer(1, bufSize, ac.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ac.sampleRate * 0.12));
+    }
+    const noise = ac.createBufferSource();
+    noise.buffer = buf;
+    const flt = ac.createBiquadFilter();
+    flt.type = 'bandpass';
+    flt.frequency.value = 900 + Math.random() * 600;
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.32, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.45);
+    noise.connect(flt); flt.connect(g); g.connect(ac.destination);
+    noise.start();
+    drum(true);
+  } catch (e) {}
+}
+
 function playVictoryFanfare() {
   if (!sn || !ac) return;
-  for (let i = 0; i < 12; i++) {
-    setTimeout(function() { drum(i % 2 === 0); }, i * 80);
+  for (let i = 0; i < 18; i++) {
+    setTimeout(function() { drum(i % 2 === 0); }, i * 65);
   }
-  const fanfare = "523.25,659.25,783.99,1046.50,783.99,1046.50".split(",").map(Number);
-  const times = "1000,1150,1300,1450,1750,1950".split(",").map(Number);
-  const durs = "0.15,0.15,0.15,0.28,0.18,0.65".split(",").map(Number);
-  for (let j = 0; j < fanfare.length; j++) {
+  const brassLead = "392.00,523.25,659.25,783.99,659.25,1046.50".split(",").map(Number);
+  const brassMid  = "261.63,329.63,392.00,523.25,392.00,659.25".split(",").map(Number);
+  const brassBass = "130.81,130.81,164.81,196.00,164.81,130.81".split(",").map(Number);
+  const times     = "1200,1360,1520,1680,1980,2200".split(",").map(Number);
+  const durs      = "0.16,0.16,0.16,0.32,0.22,1.10".split(",").map(Number);
+
+  for (let j = 0; j < brassLead.length; j++) {
     setTimeout(function() {
-      tn(fanfare.at(j), durs.at(j), 'sawtooth', 0.28);
-      tn(fanfare.at(j) / 2, durs.at(j), 'triangle', 0.25);
+      tn(brassLead.at(j), durs.at(j), 'sawtooth', 0.28);
+      tn(brassMid.at(j),  durs.at(j), 'sawtooth', 0.22);
+      tn(brassBass.at(j), durs.at(j), 'square',   0.25);
+      if (j === 3 || j === 5) drum(true);
     }, times.at(j));
   }
-}
 
-function hostStartLevel() {
-  fbApi('/rooms/' + roomPin, 'PATCH', { state: 'playing', level: li }).then(function() {
-    document.getElementById('hl-title').textContent = 'กำลังแข่งขัน Level ' + (li + 1) + '...';
-    sw('s-host-live');
-    sb();
-  });
+  setTimeout(playFirework, 2250);
+  setTimeout(playFirework, 2750);
+  setTimeout(playFirework, 3300);
 }
-
-function hostEndLevel() {
-  clearInterval(bg);
-  const isFinal = (li >= L.length - 1);
-  fbApi('/rooms/' + roomPin, 'PATCH', { state: isFinal ? 'finished' : 'leaderboard' }).then(function() {
-    fbApi('/rooms/' + roomPin + '/players').then(function(pObj) {
-      const list = Object.values(pObj || {}).sort(function(a, b) { return b.score - a.score; });
-      showLeaderboard(list, isFinal);
-    });
-  });
-}
-
-function showLeaderboard(list, isFinal) {
-  clearInterval(bg);
-  if (isFinal) {
-    playVictoryFanfare();
-  } else {
-    tn(523, 0.15, 'sawtooth', 0.25);
-    setTimeout(function() { tn(659, 0.15, 'sawtooth', 0.25); }, 120);
-    setTimeout(function() { tn(784, 0.35, 'sawtooth', 0.28); }, 240);
-  }
   sw('s-podium');
   document.getElementById('pod-title').textContent = isFinal ? '🏆 แท่นรับรางวัลผู้ชนะ! 🏆' : '📊 ตารางคะแนนหลังจบ Level ' + (li + 1);
   const podBox = document.getElementById('pod-box');
