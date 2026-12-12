@@ -69,14 +69,16 @@
   </div>
 </div>
 
-<div class="s" id="s-wait">
-  <div class="box">
-    <div style="font-size:3rem">⏳</div>
-    <h2 style="color:#1b5e20;margin:8px 0" id="wait-title">เข้าห้องสำเร็จแล้ว!</h2>
-    <p style="color:#546e7a" id="wait-msg">รออาจารย์กดเริ่ม Level 1 บนหน้าจอใหญ่...</p>
-    <div class="pin-box"><b style="color:#2e7d32">คะแนนสะสมของคุณ: <span id="wait-score">0</span></b></div>
-  </div>
-</div>
+    <div class="pin-box" style="display:flex;align-items:center;justify-content:space-around;flex-wrap:wrap;gap:12px">
+      <div>
+        <div style="font-size:.85rem;color:#2e7d32;font-weight:700">รหัสเข้าห้อง (Game PIN)</div>
+        <div class="pin-num" id="host-pin">------</div>
+      </div>
+      <div style="background:#fff;padding:8px;border-radius:12px;border:2px solid #2e7d32">
+        <img id="host-qr" src="" alt="QR Code" style="width:130px;height:130px;display:block">
+        <div style="font-size:.75rem;color:#1b5e20;font-weight:700;margin-top:4px">สแกนเพื่อเข้าห้อง</div>
+      </div>
+    </div>
 
 <div class="s" id="s-host">
   <div class="box">
