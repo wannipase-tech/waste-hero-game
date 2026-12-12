@@ -47,7 +47,7 @@
       <div class="lvl-item"><strong>Level 3:</strong> ขยะ 15 ชิ้น (ท้าทาย)</div>
       <div class="lvl-item"><strong>Level 4:</strong> ขยะ 20 ชิ้น (จัดเต็ม)</div>
     </div>
-    <button class="btn-main" onclick="startGame()">🔊 เริ่มเกมเลย! (เปิดเสียงดนตรี)</button>
+    <button class="btn-main" id="btn-start">🔊 เริ่มเกมเลย! (เปิดเสียงดนตรี)</button>
   </div>
 </div>
 
@@ -58,7 +58,7 @@
       <span class="pill" id="ui-score">คะแนน: 0</span>
       <span class="pill" style="background:#ff1744; display:none;" id="ui-combo">🔥 x2</span>
     </div>
-    <button onclick="toggleSound()" id="ui-snd" style="border:none; padding:6px 14px; border-radius:20px; font-weight:700; cursor:pointer;">🔊 เปิดเสียง</button>
+    <button id="ui-snd" style="border:none; padding:6px 14px; border-radius:20px; font-weight:700; cursor:pointer;">🔊 เปิดเสียง</button>
   </div>
   <div class="timer-wrap"><div class="timer-bar" id="ui-timer"></div></div>
   <div class="arena">
@@ -87,7 +87,6 @@
 </div>
 
 <div class="fb" id="ui-fb"></div>
-
 <script>
 const DB = [
   {n:"เปลือกกล้วย",t:"wet",i:"🍌",d:1},{n:"ขวดน้ำพลาสติกใส",t:"recycle",i:"🧴",d:1},{n:"ซองขนมกรุบกรอบ",t:"general",i:"🍿",d:1},{n:"ถ่านไฟฉาย",t:"hazard",i:"🔋",d:1},
@@ -125,8 +124,91 @@ function startBGM(){
     step++;
   },260);
 }
-function toggleSound(){
-  snd=!snd;document.getElementById('ui-snd').textContent=snd?'🔊 เปิดเสียง':'🔇 ปิดเสียง';
+document.getElementById('ui-snd').onclick = function(){
+  snd=!snd;this.textContent=snd?'🔊 เปิดเสียง':'🔇 ปิดเสียง';
   if(snd){if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();actx.resume();if(document.getElementById('s-play').classList.contains('active'))startBGM();}
   else clearInterval(bgm);
+};
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+
+function startGame(){
+  if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();
+  actx.resume();lIdx=0;score=0;combo=0;used.clear();setupLvl();
 }
+document.getElementById('btn-start').onclick = startGame;
+
+function setupLvl(){
+  const cfg=LVLS[lIdx];okCnt=0;iIdx=0;
+  let pool=DB.map((x,i)=>({...x,idx:i})).filter(x=>!used.has(x.idx)&&x.d<=cfg.d).sort(()=>Math.random()-0.5);
+  items=pool.slice(0,cfg.c);items.forEach(x=>used.add(x.idx));
+  document.getElementById('ui-lvl').textContent='Level '+cfg.l;
+  updUI();show('s-play');startBGM();nextItem();
+}
+function nextItem(){
+  const cfg=LVLS[lIdx];
+  if(iIdx>=items.length){endLvl();return;}
+  lock=false;const it=items[iIdx];
+  document.getElementById('ui-icon').textContent=it.i;
+  document.getElementById('ui-name').textContent=it.n;
+  document.getElementById('ui-count').textContent=`ชิ้นที่ ${iIdx+1} / ${items.length}`;
+  clearInterval(tInt);tMax=cfg.t;tLeft=tMax;updTimer();
+  tInt=setInterval(()=>{tLeft-=0.1;updTimer();if(tLeft<=0){clearInterval(tInt);timeout();}},100);
+}
+function updTimer(){
+  const p=Math.max(0,(tLeft/tMax)*100),b=document.getElementById('ui-timer');
+  b.style.width=p+'%';b.style.background=p>50?'#00e676':p>25?'#ffea00':'#ff1744';
+}
+function ans(sel){
+  if(lock)return;lock=true;clearInterval(tInt);
+  const it=items[iIdx];
+  if(sel===it.t){
+    combo++;okCnt++;
+    const pts=(500+Math.round((tLeft/tMax)*500))*Math.min(combo,5);
+    score+=pts;tone(523.3,0.1,'sine',0.25);setTimeout(()=>tone(784,0.25,'sine',0.3),100);
+    fb(`✅ ถูกต้อง! +${pts}`,'#00e676');
+  }else{
+    combo=0;tone(160,0.35,'sawtooth',0.25);
+    const map={wet:'ขยะเปียก (เขียว)',recycle:'รีไซเคิล (เหลือง)',general:'ขยะทั่วไป (น้ำเงิน)',hazard:'ขยะอันตราย (แดง)'};
+    fb(`❌ ผิด! ต้องทิ้ง ${map[it.t]}`,'#ff1744');
+  }
+  updUI();setTimeout(()=>{iIdx++;nextItem();},1100);
+}
+function timeout(){
+  if(lock)return;lock=true;combo=0;tone(160,0.35,'sawtooth',0.25);updUI();
+  fb('⏰ หมดเวลา!','#ff9100');setTimeout(()=>{iIdx++;nextItem();},1100);
+}
+function fb(txt,col){
+  const el=document.getElementById('ui-fb');el.textContent=txt;el.style.color=col;el.style.display='flex';
+  setTimeout(()=>el.style.display='none',1000);
+}
+function updUI(){
+  document.getElementById('ui-score').textContent='คะแนน: '+score.toLocaleString();
+  const c=document.getElementById('ui-combo');
+  if(combo>=2){c.style.display='inline-block';c.textContent='🔥 x'+Math.min(combo,5);}else c.style.display='none';
+}
+function endLvl(){
+  clearInterval(bgm);
+  const fanfare = [523.3, 659.3, 784, 1046.5];
+  fanfare.forEach((n,i)=>setTimeout(()=>tone(n,0.25,'triangle',0.25),i*120));
+  const cfg=LVLS[lIdx];show('s-lvl');
+  document.getElementById('res-score').textContent=score.toLocaleString()+' คะแนน';
+  document.getElementById('res-msg').textContent=`แยกถูก ${okCnt} จาก ${cfg.c} ชิ้นในด่านนี้`;
+  const btn=document.getElementById('res-btn');
+  if(lIdx<LVLS.length-1){
+    document.getElementById('res-ico').textContent='🎉';
+    document.getElementById('res-title').textContent=`ผ่าน Level ${cfg.l} แล้ว!`;
+    btn.textContent=`ลุยต่อ Level ${LVLS[lIdx+1].l} (${LVLS[lIdx+1].c} ชิ้น) ➡️`;
+    btn.onclick=()=>{lIdx++;setupLvl();};
+  }else{
+    document.getElementById('res-ico').textContent='🏆';
+    document.getElementById('res-title').textContent='สุดยอด! พิชิตครบ 50 ชิ้น!';
+    btn.textContent='🔄 เล่นใหม่อีกครั้ง';btn.onclick=startGame;
+  }
+}
+window.addEventListener('keydown',e=>{
+  if(!document.getElementById('s-play').classList.contains('active'))return;
+  if(e.key==='1')ans('wet');if(e.key==='2')ans('recycle');if(e.key==='3')ans('general');if(e.key==='4')ans('hazard');
+});
+</script>
+</body>
+</html>
