@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>เกมคัดแยกขยะ 50 รายการ (ไต่ระดับ Level)</title>
+<link href="https://googleapis.com" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; font-family: 'Prompt', sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 0;
+    background: linear-gradient(135deg, #1a237e 0%, #311b92 50%, #004d40 100%);
+    color: white; min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden;
+  }
+
+  .screen { display: none; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; text-align: center; }
+  .screen.active { display: flex; }
+
+  .title-card {
+    background: rgba(255, 255, 255, 0.96); color: #1b5e20; padding: 35px 25px;
+    border-radius: 28px; max-width: 550px; width: 100%;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.4); animation: popIn 0.4s ease;
+  }
+  @keyframes popIn { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .title-card h1 { font-size: 1.9rem; margin: 0 0 10px; color: #1b5e20; }
+  .title-card p { color: #455a64; font-size: 1.05rem; margin-bottom: 20px; }
+
+  .level-preview {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 25px; text-align: left;
+  }
+  @media (max-width: 480px) { .level-preview { grid-template-columns: 1fr; } }
+  .lvl-box { background: #f1f8e9; padding: 10px 14px; border-radius: 12px; border-left: 5px solid #43a047; color: #263238; font-size: 0.9rem; }
+  .lvl-box strong { color: #2e7d32; display: block; }
+
+  .btn-main {
+    background: linear-gradient(135deg, #00c853, #009624); color: white; border: none;
+    padding: 16px 36px; font-size: 1.25rem; font-weight: 700; border-radius: 50px;
+    cursor: pointer; box-shadow: 0 8px 0 #00600f, 0 15px 25px rgba(0,0,0,0.3);
+    transition: all 0.1s; width: 100%;
+  }
+  .btn-main:active { transform: translateY(5px); box-shadow: 0 3px 0 #00600f; }
+
+  .top-bar {
+    background: rgba(0,0,0,0.35); backdrop-filter: blur(8px);
+    padding: 10px 20px; display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 10px; width: 100%;
+  }
+  .pill { background: rgba(255,255,255,0.18); padding: 6px 14px; border-radius: 20px; font-weight: 700; font-size: 0.95rem; }
+  .pill-lvl { background: #ffab00; color: #212121; }
+  .pill-combo { background: #ff1744; color: white; animation: pulse 0.5s infinite alternate; }
+  @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.08); } }
+
+  .sound-btn {
+    background: #ffffff; color: #1a237e; border: none; padding: 6px 14px;
+    border-radius: 20px; font-weight: 700; cursor: pointer; font-size: 0.9rem;
+  }
+
+  .timer-bar-wrap { width: 100%; height: 10px; background: rgba(255,255,255,0.2); }
+  .timer-bar { height: 100%; width: 100%; background: #00e676; transition: width 0.1s linear, background-color 0.3s; }
+
+  .game-arena {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    padding: 15px; max-width: 1000px; width: 100%; margin: 0 auto;
+  }
+
+  .item-stage {
+    background: white; color: #263238; border-radius: 26px; padding: 24px 30px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.35); text-align: center;
+    min-width: 280px; max-width: 400px; width: 92%; margin: auto 0;
+    position: relative; transition: transform 0.2s;
+  }
+  .item-emoji {
+    font-size: 6rem; line-height: 1.1; display: block; margin-bottom: 10px;
+    filter: drop-shadow(0 8px 12px rgba(0,0,0,0.25));
+  }
+  .item-name { font-size: 1.55rem; font-weight: 800; color: #1a237e; margin: 0; }
+  .item-counter { font-size: 0.9rem; color: #78909c; margin-top: 6px; font-weight: 600; }
+
+  .feedback-overlay {
+    position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+    font-size: 2.5rem; font-weight: 800; z-index: 50; pointer-events: none; padding: 20px;
+    text-align: center; text-shadow: 0 4px 15px rgba(0,0,0,0.6);
+  }
+
+  .bins-container {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; width: 100%; margin-top: 15px;
+  }
+  @media (max-width: 768px) { .bins-container { grid-template-columns: repeat(2, 1fr); } }
+
+  .bin-btn {
+    border: none; border-radius: 18px; padding: 14px 10px; color: white; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transition: transform 0.1s; position: relative;
+  }
+  .bin-btn:active { transform: translateY(5px); }
+  .bin-btn .b-icon { font-size: 2.5rem; margin-bottom: 4px; filter: drop-shadow(0 3px 5px rgba(0,0,0,0.3)); }
+  .bin-btn .b-title { font-size: 1.1rem; font-weight: 800; }
+  .bin-btn .b-desc { font-size: 0.78rem; opacity: 0.92; margin-top: 2px; }
+  .bin-btn .key-hint {
+    position: absolute; top: 8px; left: 10px; background: rgba(0,0,0,0.25);
+    padding: 2px 8px; border-radius: 8px; font-size: 0.75rem; font-weight: 700;
+  }
+
+  .b-green { background: #2e7d32; box-shadow: 0 6px 0 #1b5e20; }
+  .b-yellow { background: #f9a825; color: #212121; box-shadow: 0 6px 0 #f57f17; }
+  .b-blue { background: #1565c0; box-shadow: 0 6px 0 #0d47a1; }
+  .b-red { background: #c62828; box-shadow: 0 6px 0 #8e0000; }
+
+  .result-card {
+    background: white; color: #263238; padding: 30px 25px; border-radius: 26px;
+    max-width: 480px; width: 100%; box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+  }
+  .big-score { font-size: 3.2rem; font-weight: 800; color: #00c853; margin: 10px 0; }
+</style>
+</head>
+<body>
+
+<div class="screen active" id="start-screen">
+  <div class="title-card">
+    <div style="font-size: 3.8rem; margin-bottom: 5px;">♻️🌍</div>
+    <h1>ภารกิจคัดแยกขยะ 50 ชิ้น</h1>
+    <p>แยกขยะให้ถูกถังทั้ง 4 สี ยิ่งตอบไว ยิ่งได้คอมโบคะแนนสูง!</p>
+    <div class="level-preview">
+      <div class="lvl-box"><strong>Level 1: เริ่มต้น</strong>ขยะ 5 ชิ้น (แยกง่าย ใกล้ตัว)</div>
+      <div class="lvl-box"><strong>Level 2: ฝึกฝน</strong>ขยะ 10 ชิ้น (เพิ่มความเร็ว)</div>
+      <div class="lvl-box"><strong>Level 3: ชำนาญ</strong>ขยะ 15 ชิ้น (เริ่มมีขยะสับสน)</div>
+      <div class="lvl-box"><strong>Level 4: ปรมาจารย์</strong>ขยะ 20 ชิ้น (จัดเต็มครบชุด)</div>
+    </div>
+    <button class="btn-main" onclick="startGame()">🔊 เริ่มเกมเลย! (เปิดเสียงดนตรี)</button>
+  </div>
+</div>
+
+<div class="screen" id="play-screen" style="padding:0; justify-content: flex-start;">
+  <div class="top-bar">
+    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+      <span class="pill pill-lvl" id="lvl-badge">Level 1</span>
+      <span class="pill" id="score-badge">คะแนน: 0</span>
+      <span class="pill pill-combo" id="combo-badge" style="display:none;">🔥 Combo x2</span>
+    </div>
+    <button class="sound-btn" id="sound-toggle" onclick="toggleSound()">🔊 เสียง: เปิด</button>
+  </div>
+  <div class="timer-bar-wrap"><div class="timer-bar" id="timer-bar"></div></div>
+
+  <div class="game-arena">
+    <div class="item-stage" id="item-card">
+      <span class="item-emoji" id="item-emoji">🍌</span>
+      <h2 class="item-name" id="item-name">เปลือกกล้วย</h2>
+      <div class="item-counter" id="item-counter">ชิ้นที่ 1 / 5</div>
+    </div>
+
+    <div class="bins-container">
+      <button class="bin-btn b-green" onclick="handleAnswer('wet')">
+        <span class="key-hint">กด 1</span>
+        <span class="b-icon">🍏</span>
+        <span class="b-title">ขยะเปียก (เขียว)</span>
+        <span class="b-desc">เศษอาหาร ใบไม้ ย่อยสลายได้</span>
+      </button>
+      <button class="bin-btn b-yellow" onclick="handleAnswer('recycle')">
+        <span class="key-hint">กด 2</span>
+        <span class="b-icon">♻️</span>
+        <span class="b-title">รีไซเคิล (เหลือง)</span>
+        <span class="b-desc">พลาสติกใส แก้ว กระดาษ โลหะ</span>
+      </button>
+      <button class="bin-btn b-blue" onclick="handleAnswer('general')">
+        <span class="key-hint">กด 3</span>
+        <span class="b-icon">🛍️</span>
+        <span class="b-title">ขยะทั่วไป (น้ำเงิน)</span>
+        <span class="b-desc">ซองขนม กล่องโฟม ทิชชู่</span>
+      </button>
+      <button class="bin-btn b-red" onclick="handleAnswer('hazard')">
+        <span class="key-hint">กด 4</span>
+        <span class="b-icon">☣️</span>
+        <span class="b-title">ขยะอันตราย (แดง)</span>
+        <span class="b-desc">ถ่านไฟฉาย หลอดไฟ สารเคมี</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="level-screen">
+  <div class="result-card">
+    <div style="font-size: 3.8rem;" id="lvl-emoji">🎉</div>
+    <h2 id="lvl-result-title" style="margin:5px 0; color:#1a237e;">ผ่าน Level 1 แล้ว!</h2>
+    <div class="big-score" id="lvl-score">0</div>
+    <p id="lvl-summary" style="color:#455a64; margin-bottom:20px;"></p>
+    <button class="btn-main" id="next-lvl-btn">ไปด่านถัดไป ➡️</button>
+  </div>
+</div>
+
+<div class="feedback-overlay" id="feedback"></div>
+
+<script>
+const allWaste = [
+  { name: "เปลือกกล้วย", type: "wet", icon: "🍌", diff: 1 },
+  { name: "ขวดน้ำพลาสติกใส", type: "recycle", icon: "🧴", diff: 1 },
+  { name: "ซองขนมกรุบกรอบ", type: "general", icon: "🍿", diff: 1 },
+  { name: "ถ่านไฟฉาย", type: "hazard", icon: "🔋", diff: 1 },
+  { name: "ก้างปลา", type: "wet", icon: "🐟", diff: 1 },
+  { name: "กระป๋องน้ำอัดลม", type: "recycle", icon: "🥫", diff: 1 },
+  { name: "กล่องโฟมใส่อาหาร", type: "general", icon: "🥡", diff: 1 },
+  { name: "หลอดไฟนีออน", type: "hazard", icon: "💡", diff: 1 },
+  { name: "ใบไม้แห้ง", type: "wet", icon: "🍂", diff: 1 },
+  { name: "กล่องกระดาษลัง", type: "recycle", icon: "📦", diff: 1 },
+  { name: "กระดาษทิชชู่ใช้แล้ว", type: "general", icon: "🧻", diff: 1 },
+  { name: "กระป๋องสเปรย์ฉีดยุง", type: "hazard", icon: "🦟", diff: 1 },
+
