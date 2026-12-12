@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>เกมคัดแยกขยะ 50 รายการ</title>
+<title>ศึกคัดแยกขยะ 50 ชิ้น (สำหรับคลาสเรียน)</title>
 <style>
   * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; user-select: none; }
   body { margin: 0; background: linear-gradient(135deg, #1a237e, #311b92, #004d40); color: #fff; min-height: 100vh; display: flex; flex-direction: column; }
@@ -16,8 +16,9 @@
   .btn-gold { background: linear-gradient(135deg, #ffab00, #ff6f00); color: #212121; box-shadow: 0 5px 0 #e65100; }
   .btn-home { background: #eceff1; color: #37474f; box-shadow: 0 4px 0 #b0bec5; }
   input { width: 100%; padding: 13px; border: 2px solid #cfd8dc; border-radius: 14px; font-size: 1.1rem; text-align: center; font-weight: 700; margin-top: 8px; outline: none; }
-  .pin-box { background: #e8f5e9; border: 3px dashed #2e7d32; padding: 14px; border-radius: 18px; margin: 12px 0; }
+  .pin-box { background: #e8f5e9; border: 3px dashed #2e7d32; padding: 14px; border-radius: 18px; margin: 12px 0; display: flex; align-items: center; justify-content: space-around; flex-wrap: wrap; gap: 12px; }
   .pin-num { font-size: 2.8rem; font-weight: 900; color: #1b5e20; letter-spacing: 6px; }
+  .qr-wrap { background: #fff; padding: 8px; border-radius: 12px; border: 2px solid #2e7d32; }
   .players-list { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-height: 180px; overflow-y: auto; margin: 12px 0; padding: 8px; background: #f5f5f5; border-radius: 14px; }
   .p-tag { background: #3949ab; color: #fff; padding: 6px 14px; border-radius: 20px; font-weight: 700; font-size: .95rem; }
   .lb-row { display: flex; justify-content: space-between; align-items: center; background: #f1f8e9; padding: 10px 16px; border-radius: 12px; margin-bottom: 8px; font-weight: 700; font-size: 1.05rem; }
@@ -69,23 +70,27 @@
   </div>
 </div>
 
-    <div class="pin-box" style="display:flex;align-items:center;justify-content:space-around;flex-wrap:wrap;gap:12px">
-      <div>
-        <div style="font-size:.85rem;color:#2e7d32;font-weight:700">รหัสเข้าห้อง (Game PIN)</div>
-        <div class="pin-num" id="host-pin">------</div>
-      </div>
-      <div style="background:#fff;padding:8px;border-radius:12px;border:2px solid #2e7d32">
-        <img id="host-qr" src="" alt="QR Code" style="width:130px;height:130px;display:block">
-        <div style="font-size:.75rem;color:#1b5e20;font-weight:700;margin-top:4px">สแกนเพื่อเข้าห้อง</div>
-      </div>
-    </div>
+<div class="s" id="s-wait">
+  <div class="box">
+    <div style="font-size:3rem">⏳</div>
+    <h2 style="color:#1b5e20;margin:8px 0" id="wait-title">เข้าห้องสำเร็จแล้ว!</h2>
+    <p style="color:#546e7a" id="wait-msg">รออาจารย์กดเริ่ม Level 1 บนหน้าจอใหญ่...</p>
+    <div style="background:#e8f5e9;padding:12px;border-radius:14px;margin-top:12px"><b style="color:#2e7d32">คะแนนสะสมของคุณ: <span id="wait-score">0</span></b></div>
+  </div>
+</div>
 
 <div class="s" id="s-host">
   <div class="box">
     <span style="background:#ffab00;color:#000;padding:4px 12px;border-radius:12px;font-weight:800;font-size:.85rem">หน้าจออาจารย์ (HOST)</span>
     <div class="pin-box">
-      <div style="font-size:.85rem;color:#2e7d32;font-weight:700">รหัสเข้าห้อง (Game PIN)</div>
-      <div class="pin-num" id="host-pin">------</div>
+      <div>
+        <div style="font-size:.85rem;color:#2e7d32;font-weight:700">รหัสเข้าห้อง (Game PIN)</div>
+        <div class="pin-num" id="host-pin">------</div>
+      </div>
+      <div class="qr-wrap">
+        <img id="host-qr" src="" alt="QR Code" style="width:130px;height:130px;display:block">
+        <div style="font-size:.75rem;color:#1b5e20;font-weight:700;margin-top:4px">สแกนเพื่อเข้าห้อง</div>
+      </div>
     </div>
     <div style="font-weight:700;color:#263238">นักศึกษาในห้อง (<span id="host-pcount">0</span> คน)</div>
     <div class="players-list" id="host-plist">กำลังรอนักศึกษาเข้าห้อง...</div>
@@ -250,71 +255,6 @@ function drum(isKick) {
   } catch (e) {}
 }
 
-function sb() {
-  clearInterval(bg); st = 0;
-  bg = setInterval(function() {
-    if (!sn) return;
-    tn(nt.at(st % 16), 0.18, 'sawtooth', 0.13);
-    if (st % 2 === 0) { tn(bass.at((st / 2) % 8), 0.25, 'square', 0.15); drum(true); }
-    else { drum(false); }
-    if (st % 4 === 3) setTimeout(function() { drum(false); }, 95);
-    st++;
-  }, 190);
-}
-
-function tog() {
-  sn = !sn;
-  document.getElementById('ub').textContent = sn ? '🔊 เปิดเสียง' : '🔇 ปิดเสียง';
-  if (sn) {
-    try { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) {}
-    if (document.getElementById('s2').classList.contains('on')) sb();
-  } else clearInterval(bg);
-}
-
-function sw(i) { document.querySelectorAll('.s').forEach(function(e) { e.classList.remove('on'); }); document.getElementById(i).classList.add('on'); }
-function exitHost() { clearInterval(ti); clearInterval(bg); clearInterval(syncInt); mode = 'solo'; sw('s-mode'); }
-
-function fbApi(path, method, data) {
-  const opt = { method: method || 'GET', headers: { 'Content-Type': 'application/json' } };
-  if (data) opt.body = JSON.stringify(data);
-  return fetch(DB_URL + path + '.json', opt).then(function(r) {
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    return r.json();
-  });
-}
-function createRoom() {
-  try { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) {}
-  mode = 'host'; li = 0;
-  roomPin = String(Math.floor(100000 + Math.random() * 900000));
-  document.getElementById('host-pin').textContent = roomPin;
-  document.getElementById('host-start-btn').textContent = '▶️ เริ่มการแข่งขัน Level 1 (5 ชิ้น)';
-  sw('s-host');
-  fbApi('/rooms/' + roomPin, 'PUT', { state: 'lobby', level: 0, players: {} })
-    .then(function() {
-      clearInterval(syncInt);
-      syncInt = setInterval(pollHost, 1500);
-    })
-    .catch(function(err) {
-      alert('เชื่อมต่อฐานข้อมูลไม่ได้: ' + err.message + '\nกรุณาตรวจสอบแท็บ Rules ใน Firebase ให้ตั้งค่า read และ write เป็น true ครับ');
-    });
-}
-
-function pollHost() {
-  fbApi('/rooms/' + roomPin).then(function(room) {
-    if (!room) return;
-    const pObj = room.players || {};
-    const list = Object.values(pObj).sort(function(a, b) { return b.score - a.score; });
-    document.getElementById('host-pcount').textContent = list.length;
-    if (room.state === 'lobby') {
-      document.getElementById('host-plist').innerHTML = list.length ? list.map(function(p) { return '<span class="p-tag">' + p.name + '</span>'; }).join('') : 'กำลังรอนักศึกษาเข้าห้อง...';
-    } else if (room.state === 'playing') {
-      document.getElementById('hl-board').innerHTML = list.map(function(p, idx) {
-        return '<div class="lb-row ' + (idx === 0 ? 'top1' : '') + '"><span>' + (idx + 1) + '. ' + p.name + '</span><span>' + p.score.toLocaleString() + ' คะแนน</span></div>';
-      }).join('');
-    }
-  });
-}
-
 function playFirework() {
   if (!sn || !ac) return;
   try {
@@ -361,6 +301,77 @@ function playVictoryFanfare() {
   setTimeout(playFirework, 2250);
   setTimeout(playFirework, 2750);
   setTimeout(playFirework, 3300);
+}
+function sb() {
+  clearInterval(bg); st = 0;
+  bg = setInterval(function() {
+    if (!sn) return;
+    tn(nt.at(st % 16), 0.18, 'sawtooth', 0.13);
+    if (st % 2 === 0) { tn(bass.at((st / 2) % 8), 0.25, 'square', 0.15); drum(true); }
+    else { drum(false); }
+    if (st % 4 === 3) setTimeout(function() { drum(false); }, 95);
+    st++;
+  }, 190);
+}
+
+function tog() {
+  sn = !sn;
+  document.getElementById('ub').textContent = sn ? '🔊 เปิดเสียง' : '🔇 ปิดเสียง';
+  if (sn) {
+    try { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) {}
+    if (document.getElementById('s2').classList.contains('on')) sb();
+  } else clearInterval(bg);
+}
+
+function sw(i) { document.querySelectorAll('.s').forEach(function(e) { e.classList.remove('on'); }); document.getElementById(i).classList.add('on'); }
+function exitHost() { clearInterval(ti); clearInterval(bg); clearInterval(syncInt); mode = 'solo'; sw('s-mode'); }
+
+function fbApi(path, method, data) {
+  const opt = { method: method || 'GET', headers: { 'Content-Type': 'application/json' } };
+  if (data) opt.body = JSON.stringify(data);
+  return fetch(DB_URL + path + '.json', opt).then(function(r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  });
+}
+
+function createRoom() {
+  try { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) {}
+  mode = 'host'; li = 0;
+  roomPin = String(Math.floor(100000 + Math.random() * 900000));
+  document.getElementById('host-pin').textContent = roomPin;
+  document.getElementById('host-start-btn').textContent = '▶️ เริ่มการแข่งขัน Level 1 (5 ชิ้น)';
+  
+  const joinUrl = window.location.origin + window.location.pathname + '?pin=' + roomPin;
+  const qrHost = 'api.' + 'qrserver.com';
+  const qrPath = '/v1/create-qr-code/?size=160x160&data=';
+  document.getElementById('host-qr').src = 'https://' + qrHost + qrPath + encodeURIComponent(joinUrl);
+
+  sw('s-host');
+  fbApi('/rooms/' + roomPin, 'PUT', { state: 'lobby', level: 0, players: {} })
+    .then(function() {
+      clearInterval(syncInt);
+      syncInt = setInterval(pollHost, 1500);
+    })
+    .catch(function(err) {
+      alert('เชื่อมต่อฐานข้อมูลไม่ได้: ' + err.message + '\nกรุณาตรวจสอบแท็บ Rules ใน Firebase ให้ตั้งค่า read และ write เป็น true ครับ');
+    });
+}
+
+function pollHost() {
+  fbApi('/rooms/' + roomPin).then(function(room) {
+    if (!room) return;
+    const pObj = room.players || {};
+    const list = Object.values(pObj).sort(function(a, b) { return b.score - a.score; });
+    document.getElementById('host-pcount').textContent = list.length;
+    if (room.state === 'lobby') {
+      document.getElementById('host-plist').innerHTML = list.length ? list.map(function(p) { return '<span class="p-tag">' + p.name + '</span>'; }).join('') : 'กำลังรอนักศึกษาเข้าห้อง...';
+    } else if (room.state === 'playing') {
+      document.getElementById('hl-board').innerHTML = list.map(function(p, idx) {
+        return '<div class="lb-row ' + (idx === 0 ? 'top1' : '') + '"><span>' + (idx + 1) + '. ' + p.name + '</span><span>' + p.score.toLocaleString() + ' คะแนน</span></div>';
+      }).join('');
+    }
+  });
 }
 
 function hostStartLevel() {
@@ -522,33 +533,3 @@ function fb(t, c) {
 
 function uu() {
   document.getElementById('us').textContent = 'คะแนน: ' + sc.toLocaleString();
-  const c = document.getElementById('uc');
-  if (cb >= 2) { c.style.display = 'inline-block'; c.textContent = '🔥 x' + Math.min(cb, 5); }
-  else c.style.display = 'none';
-}
-
-function el() {
-  clearInterval(bg);
-  if (mode === 'player') {
-    tn(523, 0.2, 'triangle', 0.25); setTimeout(function() { tn(784, 0.3, 'triangle', 0.25); }, 150);
-    document.getElementById('wait-title').textContent = 'จบ Level ' + (li + 1) + ' แล้ว!';
-    document.getElementById('wait-msg').textContent = 'ดูอันดับคะแนนของคุณบนหน้าจออาจารย์ได้เลย...';
-    document.getElementById('wait-score').textContent = sc.toLocaleString();
-    sw('s-wait');
-  } else {
-    const soloList = new Array({ name: 'คุณ (Solo)', score: sc });
-    showLeaderboard(soloList, li >= L.length - 1);
-    const b = document.getElementById('pod-next-btn');
-    if (li < L.length - 1) {
-      b.style.display = 'block';
-      b.textContent = 'ลุยต่อ Level ' + (li + 2) + ' ➡️';
-      b.onclick = function() { li++; sl(); };
-    }
-  }
-}
-</script>
-</body>
-</html>
-
-</body>
-</html>
