@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>เกมคัดแยกขยะ 50 รายการ (Kahoot Multiplayer)</title>
+<title>เกมคัดแยกขยะ 50 รายการ</title>
 <style>
   * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; user-select: none; }
   body { margin: 0; background: linear-gradient(135deg, #1a237e, #311b92, #004d40); color: #fff; min-height: 100vh; display: flex; flex-direction: column; }
@@ -16,7 +16,6 @@
   .btn-gold { background: linear-gradient(135deg, #ffab00, #ff6f00); color: #212121; box-shadow: 0 5px 0 #e65100; }
   .btn-home { background: #eceff1; color: #37474f; box-shadow: 0 4px 0 #b0bec5; }
   input { width: 100%; padding: 13px; border: 2px solid #cfd8dc; border-radius: 14px; font-size: 1.1rem; text-align: center; font-weight: 700; margin-top: 8px; outline: none; }
-  input:focus { border-color: #2979ff; }
   .pin-box { background: #e8f5e9; border: 3px dashed #2e7d32; padding: 14px; border-radius: 18px; margin: 12px 0; }
   .pin-num { font-size: 2.8rem; font-weight: 900; color: #1b5e20; letter-spacing: 6px; }
   .players-list { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-height: 180px; overflow-y: auto; margin: 12px 0; padding: 8px; background: #f5f5f5; border-radius: 14px; }
@@ -25,9 +24,9 @@
   .lb-row.top1 { background: #fff8e1; border: 2px solid #ffb300; }
   .podium { display: flex; align-items: flex-end; justify-content: center; gap: 10px; margin: 20px 0 10px; height: 210px; }
   .pod-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
-  .pod-name { font-weight: 800; font-size: .95rem; color: #1a237e; margin-bottom: 4px; word-break: break-word; }
+  .pod-name { font-weight: 800; font-size: .95rem; color: #1a237e; margin-bottom: 4px; }
   .pod-pts { font-size: .8rem; color: #546e7a; margin-bottom: 6px; font-weight: 700; }
-  .pod-bar { width: 100%; border-radius: 14px 14px 0 0; color: #fff; font-weight: 900; font-size: 1.6rem; display: flex; align-items: center; justify-content: center; box-shadow: 0 5px 15px rgba(0,0,0,.2); }
+  .pod-bar { width: 100%; border-radius: 14px 14px 0 0; color: #fff; font-weight: 900; font-size: 1.6rem; display: flex; align-items: center; justify-content: center; }
   .bar-1 { height: 135px; background: linear-gradient(180deg, #ffd54f, #ff8f00); }
   .bar-2 { height: 100px; background: linear-gradient(180deg, #cfd8dc, #78909c); }
   .bar-3 { height: 75px; background: linear-gradient(180deg, #d7ccc8, #8d6e63); }
@@ -41,7 +40,6 @@
   .bs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%; margin-top: 12px; }
   @media(max-width:700px) { .bs { grid-template-columns: 1fr 1fr; } }
   .b { border: none; border-radius: 16px; padding: 12px 8px; color: #fff; cursor: pointer; display: flex; flex-direction: column; align-items: center; }
-  .b:active { transform: translateY(3px); }
   .bg { background: #2e7d32; box-shadow: 0 5px 0 #1b5e20; }
   .by { background: #f9a825; color: #212121; box-shadow: 0 5px 0 #f57f17; }
   .bb { background: #1565c0; box-shadow: 0 5px 0 #0d47a1; }
@@ -54,16 +52,16 @@
   <div class="box">
     <div style="font-size:3.2rem">♻️🏆</div>
     <h1 style="margin:5px 0;color:#1b5e20;font-size:1.55rem">ศึกคัดแยกขยะ 50 ชิ้น</h1>
-    <p style="color:#546e7a;font-size:.95rem">เลือกโหมดการเล่นเพื่อแข่งขันในห้องเรียน</p>
-    <button type="button" class="btn btn-gold" onclick="createRoom()">👑 สร้างห้องแข่งขัน (สำหรับคุณครู)</button>
-    <button type="button" class="btn btn-blue" onclick="sw('s-join')">🎮 เข้าร่วมแข่งขัน (สำหรับนักเรียน)</button>
+    <p style="color:#546e7a;font-size:.95rem">เลือกโหมดการเล่นเพื่อแข่งขันในคลาสเรียน</p>
+    <button type="button" class="btn btn-gold" onclick="createRoom()">👑 สร้างห้องแข่งขัน (สำหรับอาจารย์)</button>
+    <button type="button" class="btn btn-blue" onclick="sw('s-join')">🎓 เข้าร่วมแข่งขัน (สำหรับนักศึกษา)</button>
     <button type="button" class="btn btn-home" onclick="startSolo()">👤 ซ้อมเล่นคนเดียว (Solo Mode)</button>
   </div>
 </div>
 
 <div class="s" id="s-join">
   <div class="box">
-    <h2 style="margin:0;color:#1565c0">🎮 เข้าร่วมห้องแข่งขัน</h2>
+    <h2 style="margin:0;color:#1565c0">🎓 เข้าร่วมห้องแข่งขัน</h2>
     <input type="tel" id="in-pin" maxlength="6" placeholder="กรอกรหัสห้อง 6 หลัก">
     <input type="text" id="in-name" maxlength="15" placeholder="พิมพ์ชื่อเล่นของคุณ">
     <button type="button" class="btn btn-blue" onclick="joinRoom()">🚀 เข้าสู่ห้องเกม!</button>
@@ -75,20 +73,20 @@
   <div class="box">
     <div style="font-size:3rem">⏳</div>
     <h2 style="color:#1b5e20;margin:8px 0" id="wait-title">เข้าห้องสำเร็จแล้ว!</h2>
-    <p style="color:#546e7a" id="wait-msg">รอคุณครูกดเริ่ม Level 1 บนหน้าจอใหญ่...</p>
+    <p style="color:#546e7a" id="wait-msg">รออาจารย์กดเริ่ม Level 1 บนหน้าจอใหญ่...</p>
     <div class="pin-box"><b style="color:#2e7d32">คะแนนสะสมของคุณ: <span id="wait-score">0</span></b></div>
   </div>
 </div>
 
 <div class="s" id="s-host">
   <div class="box">
-    <span style="background:#ffab00;color:#000;padding:4px 12px;border-radius:12px;font-weight:800;font-size:.85rem">หน้าจอคุณครู (HOST)</span>
+    <span style="background:#ffab00;color:#000;padding:4px 12px;border-radius:12px;font-weight:800;font-size:.85rem">หน้าจออาจารย์ (HOST)</span>
     <div class="pin-box">
       <div style="font-size:.85rem;color:#2e7d32;font-weight:700">รหัสเข้าห้อง (Game PIN)</div>
       <div class="pin-num" id="host-pin">------</div>
     </div>
-    <div style="font-weight:700;color:#263238">ผู้เข้าร่วมในห้อง (<span id="host-pcount">0</span> คน)</div>
-    <div class="players-list" id="host-plist">กำลังรอผู้เล่น...</div>
+    <div style="font-weight:700;color:#263238">นักศึกษาในห้อง (<span id="host-pcount">0</span> คน)</div>
+    <div class="players-list" id="host-plist">กำลังรอนักศึกษาเข้าห้อง...</div>
     <button type="button" class="btn" id="host-start-btn" onclick="hostStartLevel()">▶️ เริ่มการแข่งขัน Level 1 (5 ชิ้น)</button>
     <button type="button" class="btn btn-home" onclick="exitHost()">🏠 ปิดห้อง / กลับหน้าแรก</button>
   </div>
@@ -272,9 +270,12 @@ function sw(i) { document.querySelectorAll('.s').forEach(function(e) { e.classLi
 function exitHost() { clearInterval(ti); clearInterval(bg); clearInterval(syncInt); mode = 'solo'; sw('s-mode'); }
 
 function fbApi(path, method, data) {
-  const opt = { method: method || 'GET' };
+  const opt = { method: method || 'GET', headers: { 'Content-Type': 'application/json' } };
   if (data) opt.body = JSON.stringify(data);
-  return fetch(DB_URL + path + '.json', opt).then(function(r) { return r.json(); });
+  return fetch(DB_URL + path + '.json', opt).then(function(r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  });
 }
 function createRoom() {
   try { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) {}
@@ -282,11 +283,15 @@ function createRoom() {
   roomPin = String(Math.floor(100000 + Math.random() * 900000));
   document.getElementById('host-pin').textContent = roomPin;
   document.getElementById('host-start-btn').textContent = '▶️ เริ่มการแข่งขัน Level 1 (5 ชิ้น)';
-  fbApi('/rooms/' + roomPin, 'PUT', { state: 'lobby', level: 0, players: {} }).then(function() {
-    sw('s-host');
-    clearInterval(syncInt);
-    syncInt = setInterval(pollHost, 1500);
-  });
+  sw('s-host');
+  fbApi('/rooms/' + roomPin, 'PUT', { state: 'lobby', level: 0, players: {} })
+    .then(function() {
+      clearInterval(syncInt);
+      syncInt = setInterval(pollHost, 1500);
+    })
+    .catch(function(err) {
+      alert('เชื่อมต่อฐานข้อมูลไม่ได้: ' + err.message + '\nกรุณาตรวจสอบแท็บ Rules ใน Firebase ให้ตั้งค่า read และ write เป็น true ครับ');
+    });
 }
 
 function pollHost() {
@@ -296,7 +301,7 @@ function pollHost() {
     const list = Object.values(pObj).sort(function(a, b) { return b.score - a.score; });
     document.getElementById('host-pcount').textContent = list.length;
     if (room.state === 'lobby') {
-      document.getElementById('host-plist').innerHTML = list.length ? list.map(function(p) { return '<span class="p-tag">' + p.name + '</span>'; }).join('') : 'กำลังรอผู้เล่น...';
+      document.getElementById('host-plist').innerHTML = list.length ? list.map(function(p) { return '<span class="p-tag">' + p.name + '</span>'; }).join('') : 'กำลังรอนักศึกษาเข้าห้อง...';
     } else if (room.state === 'playing') {
       document.getElementById('hl-board').innerHTML = list.map(function(p, idx) {
         return '<div class="lb-row ' + (idx === 0 ? 'top1' : '') + '"><span>' + (idx + 1) + '. ' + p.name + '</span><span>' + p.score.toLocaleString() + ' คะแนน</span></div>';
@@ -350,10 +355,7 @@ function showLeaderboard(list, isFinal) {
   }
 }
 
-function hostNextLevel() {
-  li++;
-  hostStartLevel();
-}
+function hostNextLevel() { li++; hostStartLevel(); }
 
 function joinRoom() {
   const pin = document.getElementById('in-pin').value.trim();
@@ -370,6 +372,8 @@ function joinRoom() {
       clearInterval(syncInt);
       syncInt = setInterval(pollPlayer, 1200);
     });
+  }).catch(function(err) {
+    alert('เชื่อมต่อห้องไม่ได้: ' + err.message);
   });
 }
 
@@ -379,10 +383,8 @@ function pollPlayer() {
     const key = room.state + '_' + room.level;
     if (key === lastState) return;
     lastState = key;
-    if (room.state === 'playing') {
-      li = room.level;
-      sl();
-    } else if (room.state === 'leaderboard' || room.state === 'finished') {
+    if (room.state === 'playing') { li = room.level; sl(); }
+    else if (room.state === 'leaderboard' || room.state === 'finished') {
       clearInterval(ti); clearInterval(bg);
       const list = Object.values(room.players || {}).sort(function(a, b) { return b.score - a.score; });
       showLeaderboard(list, room.state === 'finished');
@@ -468,7 +470,7 @@ function el() {
   tn(523, 0.2, 'triangle', 0.25); setTimeout(function() { tn(784, 0.3, 'triangle', 0.25); }, 150);
   if (mode === 'player') {
     document.getElementById('wait-title').textContent = 'จบ Level ' + (li + 1) + ' แล้ว!';
-    document.getElementById('wait-msg').textContent = 'ดูอันดับคะแนนของคุณบนหน้าจอคุณครูได้เลย...';
+    document.getElementById('wait-msg').textContent = 'ดูอันดับคะแนนของคุณบนหน้าจออาจารย์ได้เลย...';
     document.getElementById('wait-score').textContent = sc.toLocaleString();
     sw('s-wait');
   } else {
