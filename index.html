@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>ศึกคัดแยกขยะ 50 ชิ้น (สำหรับคลาสเรียน)</title>
+<title>ศึกคัดแยกขยะ 50 ชิ้น</title>
 <style>
   * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; user-select: none; }
   body { margin: 0; background: linear-gradient(135deg, #1a237e, #311b92, #004d40); color: #fff; min-height: 100vh; display: flex; flex-direction: column; }
@@ -209,7 +209,6 @@ const raw = [
   "ปรอทวัดไข้แตก:h:🌡️:3:มีสารปรอท ซึ่งเป็นโลหะหนักที่เป็นพิษร้ายแรง",
   "เข็มฉีดยาใช้แล้ว:h:💉:3:ขยะติดเชื้อและของมีคมอันตราย ต้องแยกทิ้งเฉพาะ"
 ].join("|");
-
 const D = raw.split("|").map(function(s, i) {
   const a = s.split(":");
   return { id: i, n: a.at(0), t: a.at(1), i: a.at(2), d: Number(a.at(3)), desc: a.at(4) };
@@ -297,11 +296,11 @@ function playVictoryFanfare() {
       if (j === 3 || j === 5) drum(true);
     }, times.at(j));
   }
-
   setTimeout(playFirework, 2250);
   setTimeout(playFirework, 2750);
   setTimeout(playFirework, 3300);
 }
+
 function sb() {
   clearInterval(bg); st = 0;
   bg = setInterval(function() {
@@ -354,10 +353,9 @@ function createRoom() {
       syncInt = setInterval(pollHost, 1500);
     })
     .catch(function(err) {
-      alert('เชื่อมต่อฐานข้อมูลไม่ได้: ' + err.message + '\nกรุณาตรวจสอบแท็บ Rules ใน Firebase ให้ตั้งค่า read และ write เป็น true ครับ');
+      alert('เชื่อมต่อฐานข้อมูลไม่ได้: ' + err.message);
     });
 }
-
 function pollHost() {
   fbApi('/rooms/' + roomPin).then(function(room) {
     if (!room) return;
@@ -531,8 +529,6 @@ function fb(t, c) {
   setTimeout(function() { e.style.display = 'none'; }, 2100);
 }
 
-function uu() {
-  document.getElementById('us').textContent = 'คะแนน: ' + sc.toLocaleString();
 function uu() {
   document.getElementById('us').textContent = 'คะแนน: ' + sc.toLocaleString();
   const c = document.getElementById('uc');
