@@ -360,6 +360,35 @@ function playVictoryFanfare() {
   setTimeout(playFirework, 2750);
   setTimeout(playFirework, 3300);
 }
+
+function hostStartLevel() {
+  fbApi('/rooms/' + roomPin, 'PATCH', { state: 'playing', level: li }).then(function() {
+    document.getElementById('hl-title').textContent = 'กำลังแข่งขัน Level ' + (li + 1) + '...';
+    sw('s-host-live');
+    sb();
+  });
+}
+
+function hostEndLevel() {
+  clearInterval(bg);
+  const isFinal = (li >= L.length - 1);
+  fbApi('/rooms/' + roomPin, 'PATCH', { state: isFinal ? 'finished' : 'leaderboard' }).then(function() {
+    fbApi('/rooms/' + roomPin + '/players').then(function(pObj) {
+      const list = Object.values(pObj || {}).sort(function(a, b) { return b.score - a.score; });
+      showLeaderboard(list, isFinal);
+    });
+  });
+}
+
+function showLeaderboard(list, isFinal) {
+  clearInterval(bg);
+  if (isFinal) {
+    playVictoryFanfare();
+  } else {
+    tn(523, 0.15, 'sawtooth', 0.25);
+    setTimeout(function() { tn(659, 0.15, 'sawtooth', 0.25); }, 120);
+    setTimeout(function() { tn(784, 0.35, 'sawtooth', 0.28); }, 240);
+  }
   sw('s-podium');
   document.getElementById('pod-title').textContent = isFinal ? '🏆 แท่นรับรางวัลผู้ชนะ! 🏆' : '📊 ตารางคะแนนหลังจบ Level ' + (li + 1);
   const podBox = document.getElementById('pod-box');
@@ -498,8 +527,8 @@ function uu() {
 
 function el() {
   clearInterval(bg);
-  tn(523, 0.2, 'triangle', 0.25); setTimeout(function() { tn(784, 0.3, 'triangle', 0.25); }, 150);
   if (mode === 'player') {
+    tn(523, 0.2, 'triangle', 0.25); setTimeout(function() { tn(784, 0.3, 'triangle', 0.25); }, 150);
     document.getElementById('wait-title').textContent = 'จบ Level ' + (li + 1) + ' แล้ว!';
     document.getElementById('wait-msg').textContent = 'ดูอันดับคะแนนของคุณบนหน้าจออาจารย์ได้เลย...';
     document.getElementById('wait-score').textContent = sc.toLocaleString();
@@ -516,5 +545,8 @@ function el() {
   }
 }
 </script>
+</body>
+</html>
+
 </body>
 </html>
