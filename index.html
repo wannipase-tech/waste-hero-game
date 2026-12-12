@@ -85,16 +85,42 @@ body{margin:0;background:linear-gradient(135deg,#1a237e,#311b92,#004d40);color:#
 const D=[["เปลือกกล้วย","w","🍌",1],["ขวดน้ำพลาสติกใส","r","🧴",1],["ซองขนมกรุบกรอบ","g","🍿",1],["ถ่านไฟฉาย","h","🔋",1],["ก้างปลา","w","🐟",1],["กระป๋องน้ำอัดลม","r","🥫",1],["กล่องโฟมใส่อาหาร","g","🥡",1],["หลอดไฟนีออน","h","💡",1],["ใบไม้แห้ง","w","🍂",1],["กล่องกระดาษลัง","r","📦",1],["กระดาษทิชชู่ใช้แล้ว","g","🧻",1],["สเปรย์ฉีดยุง","h","🦟",1],["เศษข้าวและกับข้าว","w","🍛",2],["กระดูกไก่","w","🍗",2],["เปลือกแตงโม","w","🍉",2],["เปลือกไข่","w","🥚",2],["ขวดแก้วใส","r","🍾",2],["หนังสือพิมพ์เก่า","r","📰",2],["ขวดแชมพูพลาสติก","r","🧼",2],["กระดาษ A4 ใช้แล้ว","r","📄",2],["หลอดดูดน้ำพลาสติก","g","🧋",2],["หน้ากากอนามัยใช้แล้ว","g","😷",2],["เปลือกลูกอม","g","🍬",2],["ผ้าอ้อมสำเร็จรูป","g","👶",2],["แบตเตอรี่มือถือ","h","📱",2],["กระป๋องสีสเปรย์","h","🎨",2],["ขวดน้ำยาล้างห้องน้ำ","h","🧪",2],["ยาหมดอายุ","h","💊",2],["เศษผักสด","w","🥬",3],["กากกาแฟ","w","☕",3],["เปลือกส้ม","w","🍊",3],["ซังข้าวโพด","w","🌽",3],["เปลือกทุเรียน","w","🍈",3],["เศษขนมปังขึ้นรา","w","🍞",3],["กระป๋องปลากระป๋อง","r","🥫",3],["กล่องนม UHT ล้างแล้ว","r","🧃",3],["ขวดซอสพลาสติก","r","🍶",3],["เศษเหล็ก/ลวด","r","⛓️",3],["แก้วพลาสติกใสล้างแล้ว","r","🥤",3],["ขวดน้ำปลาแก้ว","r","🏺",3],["ถุงพลาสติกเปื้อนแกง","g","🛍️",3],["ซองบะหมี่กึ่งสำเร็จรูป","g","🍜",3],["แก้วกระดาษเคลือบมัน","g","🥛",3],["ซองซอสพริก/มะเขือเทศ","g","🌶️",3],["ฟอยล์ห่ออาหารเปื้อน","g","🌯",3],["หลอดไฟ LED เสีย","h","🔦",3],["พาวเวอร์แบงค์เสื่อม","h","🔌",3],["ตลับหมึกเครื่องพิมพ์","h","🖨️",3],["ปรอทวัดไข้แตก","h","🌡️",3],["ขวดยาฆ่าแมลง","h","☠️",3]];
 const L=[{l:1,c:5,t:12,d:1},{l:2,c:10,t:10,d:2},{l:3,c:15,t:9,d:3},{l:4,c:20,t:8,d:3}];
 let li=0,it=[],ii=0,sc=0,cb=0,ok=0,us=new Set(),tl=10,tm=10,ti=null,lk=0,ac=null,sn=1,bg=null,st=0;
-const nt="261.6,329.6,392,329.6,293.7,349.2,440,349.2,329.6,392,493.9,392,261.6,523.3,392,329.6".split(",").map(Number);
+const nt=[261,329,392,329,293,349,440,349,329,392,493,392,261,523,392,329];
 function tn(f,d,t='triangle',v=0.15){if(!sn||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d);}catch(e){}}
-function sb(){clearInterval(bg);st=0;bg=setInterval(()=>{if(!sn)return;tn(nt[st%16],.2);if(st%2===0)tn(130.8,.15,'sine',.2);st++;},260);}
+function sb(){clearInterval(bg);st=0;bg=setInterval(()=>{if(!sn)return;tn(nt[st%16],.2);if(st%2===0)tn(130,.15,'sine',.2);st++;},260);}
 function tog(){sn=!sn;document.getElementById('ub').textContent=sn?'🔊 เปิดเสียง':'🔇 ปิดเสียง';if(sn){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume();}catch(e){}if(document.getElementById('s2').classList.contains('on'))sb();}else clearInterval(bg);}
 function sw(i){document.querySelectorAll('.s').forEach(e=>e.classList.remove('on'));document.getElementById(i).classList.add('on');}
 function go(){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume();}catch(e){}li=0;sc=0;cb=0;us.clear();sl();}
 function sl(){const c=L[li];ok=0;ii=0;let p=D.map((x,i)=>({x,i})).filter(o=>!us.has(o.i)&&o.x[3]<=c.d).sort(()=>Math.random()-.5);it=p.slice(0,c.c);it.forEach(o=>us.add(o.i));document.getElementById('ul').textContent='Level '+c.l;uu();sw('s2');sb();ni();}
 function ni(){const c=L[li];if(ii>=it.length){el();return;}lk=0;const x=it[ii].x;document.getElementById('ui').textContent=x[2];document.getElementById('un').textContent=x[0];document.getElementById('un2').textContent=`ชิ้นที่ ${ii+1} / ${it.length}`;clearInterval(ti);tm=c.t;tl=tm;ut();ti=setInterval(()=>{tl-=.1;ut();if(tl<=0){clearInterval(ti);to();}},100);}
 function ut(){const p=Math.max(0,(tl/tm)*100),b=document.getElementById('ut');b.style.width=p+'%';b.style.background=p>50?'#00e676':p>25?'#ffea00':'#ff1744';}
-function ans(s){if(lk)return;lk=1;clearInterval(ti);const x=it[ii].x;if(s===x[1]){cb++;ok++;const pt=(500+Math.round((tl/tm)*500))*Math.min(cb,5);sc+=pt;tn(523.3,.1,'sine',.25);setTimeout(()=>tn(784,.25,'sine',.3),100);fb(`✅ ถูกต้อง! +${pt}`,'#00e676');}else{cb=0;tn(160,.35,'sawtooth',.25);const m={w:'ขยะเปียก (เขียว)',r:'รีไซเคิล (เหลือง)',g:'ขยะทั่วไป (น้ำเงิน)',h:'ขยะอันตราย (แดง)'};fb(`❌ ผิด! ต้องทิ้ง ${m[x[1]]}`,'#ff1744');}uu();setTimeout(()=>{ii++;ni();},1100);}
+function ans(s){if(lk)return;lk=1;clearInterval(ti);const x=it[ii].x;if(s===x[1]){cb++;ok++;const pt=(500+Math.round((tl/tm)*500))*Math.min(cb,5);sc+=pt;tn(523,.1,'sine',.25);setTimeout(()=>tn(784,.25,'sine',.3),100);fb(`✅ ถูกต้อง! +${pt}`,'#00e676');}else{cb=0;tn(160,.35,'sawtooth',.25);const m={w:'ขยะเปียก (เขียว)',r:'รีไซเคิล (เหลือง)',g:'ขยะทั่วไป (น้ำเงิน)',h:'ขยะอันตราย (แดง)'};fb(`❌ ผิด! ต้องทิ้ง ${m[x[1]]}`,'#ff1744');}uu();setTimeout(()=>{ii++;ni();},1100);}
 function to(){if(lk)return;lk=1;cb=0;tn(160,.35,'sawtooth',.25);uu();fb('⏰ หมดเวลา!','#ff9100');setTimeout(()=>{ii++;ni();},1100);}
 function fb(t,c){const e=document.getElementById('uf');e.textContent=t;e.style.color=c;e.style.display='flex';setTimeout(()=>e.style.display='none',1000);}
 function uu(){document.getElementById('us').textContent='คะแนน: '+sc.toLocaleString();const c=document.getElementById('uc');if(cb>=2){c.style.display='inline-block';c.textContent='🔥 x'+Math.min(cb,5);}else c.style.display='none';}
+function el(){
+  clearInterval(bg);
+  tn(523,.2,'triangle',.25);
+  setTimeout(()=>tn(659,.2,'triangle',.25),120);
+  setTimeout(()=>tn(784,.2,'triangle',.25),240);
+  setTimeout(()=>tn(1046,.3,'triangle',.25),360);
+  const c=L[li];
+  sw('s3');
+  document.getElementById('rs').textContent=sc.toLocaleString()+' คะแนน';
+  document.getElementById('rm').textContent='แยกถูก '+ok+' จาก '+c.c+' ชิ้นในด่านนี้';
+  const b=document.getElementById('rb');
+  if(li<L.length-1){
+    document.getElementById('ri').textContent='🎉';
+    document.getElementById('rt').textContent='ผ่าน Level '+c.l+' แล้ว!';
+    b.textContent='ลุยต่อ Level '+L[li+1].l+' ('+L[li+1].c+' ชิ้น) ➡️';
+    b.onclick=function(){li++;sl();};
+  }else{
+    document.getElementById('ri').textContent='🏆';
+    document.getElementById('rt').textContent='สุดยอด! พิชิตครบ 50 ชิ้น!';
+    b.textContent='🔄 เล่นใหม่อีกครั้ง';
+    b.onclick=go;
+  }
+}
+</script>
+</body>
+</html>
