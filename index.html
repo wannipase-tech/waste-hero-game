@@ -2,224 +2,113 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>เกมคัดแยกขยะ 50 รายการ</title>
 <style>
-  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; user-select: none; }
-  body { margin: 0; background: linear-gradient(135deg, #1a237e 0%, #311b92 50%, #004d40 100%); color: white; min-height: 100vh; display: flex; flex-direction: column; }
-  .screen { display: none; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; text-align: center; }
-  .screen.active { display: flex; }
-  .card-box { background: #fff; color: #263238; padding: 30px 25px; border-radius: 26px; max-width: 520px; width: 100%; box-shadow: 0 20px 50px rgba(0,0,0,0.4); }
-  .lvl-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 20px 0; text-align: left; }
-  @media (max-width: 480px) { .lvl-grid { grid-template-columns: 1fr; } }
-  .lvl-item { background: #f1f8e9; padding: 10px 12px; border-radius: 12px; border-left: 5px solid #43a047; font-size: 0.9rem; }
-  .btn-main { background: linear-gradient(135deg, #00c853, #009624); color: white; border: none; padding: 15px 30px; font-size: 1.2rem; font-weight: 700; border-radius: 50px; cursor: pointer; box-shadow: 0 6px 0 #00600f; width: 100%; }
-  .btn-main:active { transform: translateY(4px); box-shadow: 0 2px 0 #00600f; }
-  .top-bar { background: rgba(0,0,0,0.35); padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 8px; flex-wrap: wrap; }
-  .pill { background: rgba(255,255,255,0.2); padding: 6px 14px; border-radius: 20px; font-weight: 700; font-size: 0.95rem; }
-  .timer-wrap { width: 100%; height: 10px; background: rgba(255,255,255,0.2); }
-  .timer-bar { height: 100%; width: 100%; background: #00e676; transition: width 0.1s linear; }
-  .arena { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 15px; max-width: 960px; width: 100%; margin: 0 auto; }
-  .stage { background: white; color: #263238; border-radius: 26px; padding: 25px; box-shadow: 0 15px 35px rgba(0,0,0,0.35); text-align: center; max-width: 380px; width: 92%; margin: auto 0; }
-  .emoji { font-size: 5.5rem; display: block; margin-bottom: 8px; filter: drop-shadow(0 8px 10px rgba(0,0,0,0.25)); }
-  .bins { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; width: 100%; margin-top: 15px; }
-  @media (max-width: 768px) { .bins { grid-template-columns: repeat(2, 1fr); } }
-  .bin { border: none; border-radius: 18px; padding: 14px 10px; color: white; cursor: pointer; display: flex; flex-direction: column; align-items: center; }
-  .bin:active { transform: translateY(4px); }
-  .b-green { background: #2e7d32; box-shadow: 0 6px 0 #1b5e20; }
-  .b-yellow { background: #f9a825; color: #212121; box-shadow: 0 6px 0 #f57f17; }
-  .b-blue { background: #1565c0; box-shadow: 0 6px 0 #0d47a1; }
-  .b-red { background: #c62828; box-shadow: 0 6px 0 #8e0000; }
-  .fb { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; font-size: 2.2rem; font-weight: 800; z-index: 50; background: rgba(0,0,0,0.75); padding: 20px; text-align: center; }
+  *{box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif;user-select:none}
+  body{margin:0;background:linear-gradient(135deg,#1a237e,#311b92,#004d40);color:#fff;min-height:100vh;display:flex;flex-direction:column}
+  .scr{display:none;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:20px;text-align:center}
+  .scr.on{display:flex}
+  .box{background:#fff;color:#263238;padding:28px;border-radius:24px;max-width:500px;width:100%;box-shadow:0 15px 40px rgba(0,0,0,.4)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0;text-align:left}
+  .itm{background:#f1f8e9;padding:8px 12px;border-radius:10px;border-left:4px solid #43a047;font-size:.9rem}
+  .btn{background:#00c853;color:#fff;border:none;padding:15px;font-size:1.2rem;font-weight:700;border-radius:50px;cursor:pointer;box-shadow:0 5px 0 #00600f;width:100%}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #00600f}
+  .bar{background:rgba(0,0,0,.35);padding:10px 18px;display:flex;justify-content:space-between;align-items:center;width:100%;gap:8px}
+  .pill{background:rgba(255,255,255,.2);padding:5px 12px;border-radius:20px;font-weight:700;font-size:.9rem}
+  .twrap{width:100%;height:8px;background:rgba(255,255,255,.2)}
+  .tbar{height:100%;width:100%;background:#00e676;transition:width .1s linear}
+  .arena{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:15px;max-width:900px;width:100%;margin:0 auto}
+  .stage{background:#fff;color:#263238;border-radius:24px;padding:22px;box-shadow:0 12px 30px rgba(0,0,0,.35);max-width:360px;width:90%;margin:auto 0}
+  .emo{font-size:5rem;display:block;margin-bottom:6px}
+  .bins{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;margin-top:12px}
+  @media(max-width:700px){.bins{grid-template-columns:repeat(2,1fr)}}
+  .bin{border:none;border-radius:16px;padding:12px 8px;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center}
+  .bin:active{transform:translateY(3px)}
+  .g{background:#2e7d32;box-shadow:0 5px 0 #1b5e20}
+  .y{background:#f9a825;color:#212121;box-shadow:0 5px 0 #f57f17}
+  .b{background:#1565c0;box-shadow:0 5px 0 #0d47a1}
+  .r{background:#c62828;box-shadow:0 5px 0 #8e0000}
+  .fb{position:fixed;inset:0;display:none;align-items:center;justify-content:center;font-size:2rem;font-weight:800;z-index:50;background:rgba(0,0,0,.75);padding:20px}
 </style>
 </head>
 <body>
-
-<div class="screen active" id="s-start">
-  <div class="card-box">
-    <div style="font-size:3.5rem;">♻️🌍</div>
-    <h1 style="margin:5px 0; color:#1b5e20;">ภารกิจคัดแยกขยะ 50 ชิ้น</h1>
-    <p style="color:#546e7a;">แยกขยะให้ถูกถังทั้ง 4 สี ยิ่งตอบไว ยิ่งได้คอมโบคะแนนสูง!</p>
-    <div class="lvl-grid">
-      <div class="lvl-item"><strong>Level 1:</strong> ขยะ 5 ชิ้น (ง่าย)</div>
-      <div class="lvl-item"><strong>Level 2:</strong> ขยะ 10 ชิ้น (ปานกลาง)</div>
-      <div class="lvl-item"><strong>Level 3:</strong> ขยะ 15 ชิ้น (ท้าทาย)</div>
-      <div class="lvl-item"><strong>Level 4:</strong> ขยะ 20 ชิ้น (จัดเต็ม)</div>
+<div class="scr on" id="s1">
+  <div class="box">
+    <div style="font-size:3.2rem">♻️🌍</div>
+    <h1 style="margin:5px 0;color:#1b5e20;font-size:1.6rem">ภารกิจคัดแยกขยะ 50 ชิ้น</h1>
+    <p style="color:#546e7a;font-size:.95rem">แยกขยะให้ถูกถังทั้ง 4 สี ยิ่งตอบไว ยิ่งได้คอมโบคะแนนสูง!</p>
+    <div class="grid">
+      <div class="itm"><b>Level 1:</b> 5 ชิ้น (ง่าย)</div>
+      <div class="itm"><b>Level 2:</b> 10 ชิ้น (ปานกลาง)</div>
+      <div class="itm"><b>Level 3:</b> 15 ชิ้น (ท้าทาย)</div>
+      <div class="itm"><b>Level 4:</b> 20 ชิ้น (จัดเต็ม)</div>
     </div>
-    <button type="button" class="btn-main" onclick="startGame()">🔊 เริ่มเกมเลย! (เปิดเสียงดนตรี)</button>
+    <button type="button" class="btn" onclick="go()">🔊 เริ่มเกมเลย!</button>
   </div>
 </div>
-
-<div class="screen" id="s-play" style="padding:0; justify-content:flex-start;">
-  <div class="top-bar">
-    <div style="display:flex; gap:8px; align-items:center;">
-      <span class="pill" style="background:#ffab00; color:#000;" id="ui-lvl">Level 1</span>
-      <span class="pill" id="ui-score">คะแนน: 0</span>
-      <span class="pill" style="background:#ff1744; display:none;" id="ui-combo">🔥 x2</span>
+<div class="scr" id="s2" style="padding:0;justify-content:flex-start">
+  <div class="bar">
+    <div style="display:flex;gap:6px;align-items:center">
+      <span class="pill" style="background:#ffab00;color:#000" id="ul">Level 1</span>
+      <span class="pill" id="us">คะแนน: 0</span>
+      <span class="pill" style="background:#ff1744;display:none" id="uc">🔥 x2</span>
     </div>
-    <button type="button" onclick="toggleSound()" id="ui-snd" style="border:none; padding:6px 14px; border-radius:20px; font-weight:700; cursor:pointer;">🔊 เปิดเสียง</button>
+    <button type="button" onclick="tog()" id="ub" style="border:none;padding:5px 12px;border-radius:16px;font-weight:700;cursor:pointer">🔊 เปิดเสียง</button>
   </div>
-  <div class="timer-wrap"><div class="timer-bar" id="ui-timer"></div></div>
+  <div class="twrap"><div class="tbar" id="ut"></div></div>
   <div class="arena">
     <div class="stage">
-      <span class="emoji" id="ui-icon">🍌</span>
-      <h2 id="ui-name" style="margin:0; font-size:1.5rem; color:#1a237e;">เปลือกกล้วย</h2>
-      <div id="ui-count" style="color:#78909c; font-size:0.9rem; margin-top:5px;">ชิ้นที่ 1 / 5</div>
+      <span class="emo" id="ui">🍌</span>
+      <h2 id="un" style="margin:0;font-size:1.4rem;color:#1a237e">เปลือกกล้วย</h2>
+      <div id="un2" style="color:#78909c;font-size:.85rem;margin-top:4px">ชิ้นที่ 1 / 5</div>
     </div>
     <div class="bins">
-      <button type="button" class="bin b-green" onclick="ans('wet')"><span style="font-size:2.3rem;">🍏</span><b>ขยะเปียก (เขียว)</b><small>เศษอาหาร ใบไม้</small></button>
-      <button type="button" class="bin b-yellow" onclick="ans('recycle')"><span style="font-size:2.3rem;">♻️</span><b>รีไซเคิล (เหลือง)</b><small>พลาสติก แก้ว กระดาษ</small></button>
-      <button type="button" class="bin b-blue" onclick="ans('general')"><span style="font-size:2.3rem;">🛍️</span><b>ขยะทั่วไป (น้ำเงิน)</b><small>ซองขนม โฟม ทิชชู่</small></button>
-      <button type="button" class="bin b-red" onclick="ans('hazard')"><span style="font-size:2.3rem;">☣️</span><b>ขยะอันตราย (แดง)</b><small>ถ่านไฟฉาย หลอดไฟ</small></button>
+      <button type="button" class="bin g" onclick="ans('w')"><span style="font-size:2rem">🍏</span><b>ขยะเปียก (เขียว)</b><small>เศษอาหาร ใบไม้</small></button>
+      <button type="button" class="bin y" onclick="ans('r')"><span style="font-size:2rem">♻️</span><b>รีไซเคิล (เหลือง)</b><small>พลาสติก แก้ว กระดาษ</small></button>
+      <button type="button" class="bin b" onclick="ans('g')"><span style="font-size:2rem">🛍️</span><b>ขยะทั่วไป (น้ำเงิน)</b><small>ซองขนม โฟม ทิชชู่</small></button>
+      <button type="button" class="bin r" onclick="ans('h')"><span style="font-size:2rem">☣️</span><b>ขยะอันตราย (แดง)</b><small>ถ่านไฟฉาย หลอดไฟ</small></button>
     </div>
   </div>
 </div>
-
-<div class="screen" id="s-lvl">
-  <div class="card-box">
-    <div style="font-size:3.5rem;" id="res-ico">🎉</div>
-    <h2 id="res-title" style="margin:5px 0; color:#1a237e;">ผ่าน Level 1 แล้ว!</h2>
-    <div style="font-size:2.8rem; font-weight:800; color:#00c853; margin:10px 0;" id="res-score">0</div>
-    <p id="res-msg" style="color:#546e7a; margin-bottom:20px;"></p>
-    <button type="button" class="btn-main" id="res-btn">ไปด่านถัดไป ➡️</button>
+<div class="scr" id="s3">
+  <div class="box">
+    <div style="font-size:3.2rem" id="ri">🎉</div>
+    <h2 id="rt" style="margin:5px 0;color:#1a237e">ผ่านด่านแล้ว!</h2>
+    <div style="font-size:2.5rem;font-weight:800;color:#00c853;margin:8px 0" id="rs">0</div>
+    <p id="rm" style="color:#546e7a;margin-bottom:18px"></p>
+    <button type="button" class="btn" id="rb">ไปด่านถัดไป ➡️</button>
   </div>
 </div>
-
-<div class="fb" id="ui-fb"></div>
+<div class="fb" id="uf"></div>
 <script>
-const DB = [
-  {n:"เปลือกกล้วย",t:"wet",i:"🍌",d:1},{n:"ขวดน้ำพลาสติกใส",t:"recycle",i:"🧴",d:1},{n:"ซองขนมกรุบกรอบ",t:"general",i:"🍿",d:1},{n:"ถ่านไฟฉาย",t:"hazard",i:"🔋",d:1},
-  {n:"ก้างปลา",t:"wet",i:"🐟",d:1},{n:"กระป๋องน้ำอัดลม",t:"recycle",i:"🥫",d:1},{n:"กล่องโฟมใส่อาหาร",t:"general",i:"🥡",d:1},{n:"หลอดไฟนีออน",t:"hazard",i:"💡",d:1},
-  {n:"ใบไม้แห้ง",t:"wet",i:"🍂",d:1},{n:"กล่องกระดาษลัง",t:"recycle",i:"📦",d:1},{n:"กระดาษทิชชู่ใช้แล้ว",t:"general",i:"🧻",d:1},{n:"สเปรย์ฉีดยุง",t:"hazard",i:"🦟",d:1},
-  {n:"เศษข้าวและกับข้าว",t:"wet",i:"🍛",d:2},{n:"กระดูกไก่",t:"wet",i:"🍗",d:2},{n:"เปลือกแตงโม",t:"wet",i:"🍉",d:2},{n:"เปลือกไข่",t:"wet",i:"🥚",d:2},
-  {n:"ขวดแก้วใส",t:"recycle",i:"🍾",d:2},{n:"หนังสือพิมพ์เก่า",t:"recycle",i:"📰",d:2},{n:"ขวดแชมพูพลาสติก",t:"recycle",i:"🧼",d:2},{n:"กระดาษ A4 ใช้แล้ว",t:"recycle",i:"📄",d:2},
-  {n:"หลอดดูดน้ำพลาสติก",t:"general",i:"🧋",d:2},{n:"หน้ากากอนามัยใช้แล้ว",t:"general",i:"😷",d:2},{n:"เปลือกลูกอม",t:"general",i:"🍬",d:2},{n:"ผ้าอ้อมสำเร็จรูป",t:"general",i:"👶",d:2},
-  {n:"แบตเตอรี่มือถือ",t:"hazard",i:"📱",d:2},{n:"กระป๋องสีสเปรย์",t:"hazard",i:"🎨",d:2},{n:"ขวดน้ำยาล้างห้องน้ำ",t:"hazard",i:"🧪",d:2},{n:"ยาหมดอายุ",t:"hazard",i:"💊",d:2},
-  {n:"เศษผักสด",t:"wet",i:"🥬",d:3},{n:"กากกาแฟ",t:"wet",i:"☕",d:3},{n:"เปลือกส้ม",t:"wet",i:"🍊",d:3},{n:"ซังข้าวโพด",t:"wet",i:"🌽",d:3},
-  {n:"เปลือกทุเรียน",t:"wet",i:"🍈",d:3},{n:"เศษขนมปังขึ้นรา",t:"wet",i:"🍞",d:3},{n:"กระป๋องปลากระป๋อง",t:"recycle",i:"🥫",d:3},{n:"กล่องนม UHT ล้างแล้ว",t:"recycle",i:"🧃",d:3},
-  {n:"ขวดซอสพลาสติก",t:"recycle",i:"🍶",d:3},{n:"เศษเหล็ก/ลวด",t:"recycle",i:"⛓️",d:3},{n:"แก้วพลาสติกใสล้างแล้ว",t:"recycle",i:"🥤",d:3},{n:"ขวดน้ำปลาแก้ว",t:"recycle",i:"🏺",d:3},
-  {n:"ถุงพลาสติกเปื้อนแกง",t:"general",i:"🛍️",d:3},{n:"ซองบะหมี่กึ่งสำเร็จรูป",t:"general",i:"🍜",d:3},{n:"แก้วกระดาษเคลือบมัน",t:"general",i:"🥛",d:3},{n:"ซองซอสพริก/มะเขือเทศ",t:"general",i:"🌶️",d:3},
-  {n:"ฟอยล์ห่ออาหารเปื้อน",t:"general",i:"🌯",d:3},{n:"หลอดไฟ LED เสีย",t:"hazard",i:"🔦",d:3},{n:"พาวเวอร์แบงค์เสื่อม",t:"hazard",i:"🔌",d:3},{n:"ตลับหมึกเครื่องพิมพ์",t:"hazard",i:"🖨️",d:3},
-  {n:"ปรอทวัดไข้แตก",t:"hazard",i:"🌡️",d:3},{n:"ขวดยาฆ่าแมลง",t:"hazard",i:"☠️",d:3}
+const D=[
+["เปลือกกล้วย","w","🍌",1],["ขวดน้ำพลาสติกใส","r","🧴",1],["ซองขนมกรุบกรอบ","g","🍿",1],["ถ่านไฟฉาย","h","🔋",1],
+["ก้างปลา","w","🐟",1],["กระป๋องน้ำอัดลม","r","🥫",1],["กล่องโฟมใส่อาหาร","g","🥡",1],["หลอดไฟนีออน","h","💡",1],
+["ใบไม้แห้ง","w","🍂",1],["กล่องกระดาษลัง","r","📦",1],["กระดาษทิชชู่ใช้แล้ว","g","🧻",1],["สเปรย์ฉีดยุง","h","🦟",1],
+["เศษข้าวและกับข้าว","w","🍛",2],["กระดูกไก่","w","🍗",2],["เปลือกแตงโม","w","🍉",2],["เปลือกไข่","w","🥚",2],
+["ขวดแก้วใส","r","🍾",2],["หนังสือพิมพ์เก่า","r","📰",2],["ขวดแชมพูพลาสติก","r","🧼",2],["กระดาษ A4 ใช้แล้ว","r","📄",2],
+["หลอดดูดน้ำพลาสติก","g","🧋",2],["หน้ากากอนามัยใช้แล้ว","g","😷",2],["เปลือกลูกอม","g","🍬",2],["ผ้าอ้อมสำเร็จรูป","g","👶",2],
+["แบตเตอรี่มือถือ","h","📱",2],["กระป๋องสีสเปรย์","h","🎨",2],["ขวดน้ำยาล้างห้องน้ำ","h","🧪",2],["ยาหมดอายุ","h","💊",2],
+["เศษผักสด","w","🥬",3],["กากกาแฟ","w","☕",3],["เปลือกส้ม","w","🍊",3],["ซังข้าวโพด","w","🌽",3],
+["เปลือกทุเรียน","w","🍈",3],["เศษขนมปังขึ้นรา","w","🍞",3],["กระป๋องปลากระป๋อง","r","🥫",3],["กล่องนม UHT ล้างแล้ว","r","🧃",3],
+["ขวดซอสพลาสติก","r","🍶",3],["เศษเหล็ก/ลวด","r","⛓️",3],["แก้วพลาสติกใสล้างแล้ว","r","🥤",3],["ขวดน้ำปลาแก้ว","r","🏺",3],
+["ถุงพลาสติกเปื้อนแกง","g","🛍️",3],["ซองบะหมี่กึ่งสำเร็จรูป","g","🍜",3],["แก้วกระดาษเคลือบมัน","g","🥛",3],["ซองซอสพริก/มะเขือเทศ","g","🌶️",3],
+["ฟอยล์ห่ออาหารเปื้อน","g","🌯",3],["หลอดไฟ LED เสีย","h","🔦",3],["พาวเวอร์แบงค์เสื่อม","h","🔌",3],["ตลับหมึกเครื่องพิมพ์","h","🖨️",3],
+["ปรอทวัดไข้แตก","h","🌡️",3],["ขวดยาฆ่าแมลง","h","☠️",3]
 ];
-const LVLS = [{l:1,c:5,t:12,d:1},{l:2,c:10,t:10,d:2},{l:3,c:15,t:9,d:3},{l:4,c:20,t:8,d:3}];
-let lIdx=0, items=[], iIdx=0, score=0, combo=0, okCnt=0, used=new Set(), tLeft=10, tMax=10, tInt=null, lock=false;
-let actx=null, snd=true, bgm=null, step=0;
-const notes=[261.6,329.6,392,329.6,293.7,349.2,440,349.2,329.6,392,493.9,392,261.6,523.3,392,329.6];
-
-function tone(f,dur,type='triangle',v=0.16){
-  if(!snd||!actx)return;
-  try{
-    const o=actx.createOscillator(),g=actx.createGain();
-    o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,actx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+dur);
-    o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+dur);
-  }catch(e){}
-}
-function startBGM(){
-  clearInterval(bgm);step=0;
-  bgm=setInterval(()=>{
-    if(!snd)return;
-    tone(notes[step%notes.length],0.2,'triangle',0.12);
-    if(step%2===0)tone(130.8,0.15,'sine',0.2);
-    step++;
-  },260);
-}
-function toggleSound(){
-  snd=!snd;
-  document.getElementById('ui-snd').textContent=snd?'🔊 เปิดเสียง':'🔇 ปิดเสียง';
-  if(snd){
-    try{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();actx.resume();}catch(e){}
-    if(document.getElementById('s-play').classList.contains('active'))startBGM();
-  } else clearInterval(bgm);
-}
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
-
-function startGame(){
-  try{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();actx.resume();}catch(e){}
-  lIdx=0;score=0;combo=0;used.clear();setupLvl();
-}
-
-function setupLvl(){
-  const cfg=LVLS[lIdx];okCnt=0;iIdx=0;
-  let pool=DB.map((x,i)=>({...x,idx:i})).filter(x=>!used.has(x.idx)&&x.d<=cfg.d).sort(()=>Math.random()-0.5);
-  items=pool.slice(0,cfg.c);items.forEach(x=>used.add(x.idx));
-  document.getElementById('ui-lvl').textContent='Level '+cfg.l;
-  updUI();show('s-play');startBGM();nextItem();
-}
-
-function nextItem(){
-  const cfg=LVLS[lIdx];
-  if(iIdx>=items.length){endLvl();return;}
-  lock=false;const it=items[iIdx];
-  document.getElementById('ui-icon').textContent=it.i;
-  document.getElementById('ui-name').textContent=it.n;
-  document.getElementById('ui-count').textContent=`ชิ้นที่ ${iIdx+1} / ${items.length}`;
-  clearInterval(tInt);tMax=cfg.t;tLeft=tMax;updTimer();
-  tInt=setInterval(()=>{tLeft-=0.1;updTimer();if(tLeft<=0){clearInterval(tInt);timeout();}},100);
-}
-
-function updTimer(){
-  const p=Math.max(0,(tLeft/tMax)*100),b=document.getElementById('ui-timer');
-  b.style.width=p+'%';b.style.background=p>50?'#00e676':p>25?'#ffea00':'#ff1744';
-}
-
-function ans(sel){
-  if(lock)return;lock=true;clearInterval(tInt);
-  const it=items[iIdx];
-  if(sel===it.t){
-    combo++;okCnt++;
-    const pts=(500+Math.round((tLeft/tMax)*500))*Math.min(combo,5);
-    score+=pts;tone(523.3,0.1,'sine',0.25);setTimeout(()=>tone(784,0.25,'sine',0.3),100);
-    fb(`✅ ถูกต้อง! +${pts}`,'#00e676');
-  }else{
-    combo=0;tone(160,0.35,'sawtooth',0.25);
-    const map={wet:'ขยะเปียก (เขียว)',recycle:'รีไซเคิล (เหลือง)',general:'ขยะทั่วไป (น้ำเงิน)',hazard:'ขยะอันตราย (แดง)'};
-    fb(`❌ ผิด! ต้องทิ้ง ${map[it.t]}`,'#ff1744');
-  }
-  updUI();setTimeout(()=>{iIdx++;nextItem();},1100);
-}
-
-function timeout(){
-  if(lock)return;lock=true;combo=0;tone(160,0.35,'sawtooth',0.25);updUI();
-  fb('⏰ หมดเวลา!','#ff9100');setTimeout(()=>{iIdx++;nextItem();},1100);
-}
-
-function fb(txt,col){
-  const el=document.getElementById('ui-fb');el.textContent=txt;el.style.color=col;el.style.display='flex';
-  setTimeout(()=>el.style.display='none',1000);
-}
-
-function updUI(){
-  document.getElementById('ui-score').textContent='คะแนน: '+score.toLocaleString();
-  const c=document.getElementById('ui-combo');
-  if(combo>=2){c.style.display='inline-block';c.textContent='🔥 x'+Math.min(combo,5);}else c.style.display='none';
-}
-
-function endLvl(){
-  clearInterval(bgm);
-  const fanfare=[523.3,659.3,784,1046.5];
-  fanfare.forEach((n,i)=>setTimeout(()=>tone(n,0.25,'triangle',0.25),i*120));
-  const cfg=LVLS[lIdx];show('s-lvl');
-  document.getElementById('res-score').textContent=score.toLocaleString()+' คะแนน';
-  document.getElementById('res-msg').textContent=`แยกถูก ${okCnt} จาก ${cfg.c} ชิ้นในด่านนี้`;
-  const btn=document.getElementById('res-btn');
-  if(lIdx<LVLS.length-1){
-    document.getElementById('res-ico').textContent='🎉';
-    document.getElementById('res-title').textContent=`ผ่าน Level ${cfg.l} แล้ว!`;
-    btn.textContent=`ลุยต่อ Level ${LVLS[lIdx+1].l} (${LVLS[lIdx+1].c} ชิ้น) ➡️`;
-    btn.onclick=()=>{lIdx++;setupLvl();};
-  }else{
-    document.getElementById('res-ico').textContent='🏆';
-    document.getElementById('res-title').textContent='สุดยอด! พิชิตครบ 50 ชิ้น!';
-    btn.textContent='🔄 เล่นใหม่อีกครั้ง';btn.onclick=startGame;
-  }
-}
-
-window.addEventListener('keydown',e=>{
-  if(!document.getElementById('s-play').classList.contains('active'))return;
-  if(e.key==='1')ans('wet');if(e.key==='2')ans('recycle');if(e.key==='3')ans('general');if(e.key==='4')ans('hazard');
-});
-</script>
-</body>
-</html>
+const L=[[1,5,12,1],[2,10,10,2],[3,15,9,3],[4,20,8,3]];
+let li=0,it=[],ii=0,sc=0,cb=0,ok=0,us=new Set(),tl=10,tm=10,ti=null,lk=0,ac=null,sn=1,bg=null,st=0;
+const nt=[261.6,329.6,392,329.6,293.7,349.2,440,349.2,329.6,392,493.9,392,261.6,523.3,392,329.6];
+function tn(f,d,t='triangle',v=0.15){if(!sn||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d);}catch(e){}}
+function sb(){clearInterval(bg);st=0;bg=setInterval(()=>{if(!sn)return;tn(nt[st%16],.2);if(st%2===0)tn(130.8,.15,'sine',.2);st++;},260);}
+function tog(){sn=!sn;document.getElementById('ub').textContent=sn?'🔊 เปิดเสียง':'🔇 ปิดเสียง';if(sn){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume();}catch(e){}if(document.getElementById('s2').classList.contains('on'))sb();}else clearInterval(bg);}
+function sw(i){document.querySelectorAll('.scr').forEach(e=>e.classList.remove('on'));document.getElementById(i).classList.add('on');}
+function go(){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume();}catch(e){}li=0;sc=0;cb=0;us.clear();sl();}
+function sl(){const c=L[li];ok=0;ii=0;let p=D.map((x,i)=>({x,i})).filter(o=>!us.has(o.i)&&o.x[3]<=c[3]).sort(()=>Math.random()-.5);it=p.slice(0,c[1]);it.forEach(o=>us.add(o.i));document.getElementById('ul').textContent='Level '+c[0];uu();sw('s2');sb();ni();}
+function ni(){const c=L[li];if(ii>=it.length){el();return;}lk=0;const x=it[ii].x;document.getElementById('ui').textContent=x[2];document.getElementById('un').textContent=x[0];document.getElementById('un2').textContent=`ชิ้นที่ ${ii+1} / ${it.length}`;clearInterval(ti);tm=c[2];tl=tm;ut();ti=setInterval(()=>{tl-=.1;ut();if(tl<=0){clearInterval(ti);to();}},100);}
+function ut(){const p=Math.max(0,(tl/tm)*100),b=document.getElementById('ut');b.style.width=p+'%';b.style.background=p>50?'#00e676':p>25?'#ffea00':'#ff1744';}
+function ans(s){if(lk)return;lk=1;clearInterval(ti);const x=it[ii].x;if(s===x[1]){cb++;ok++;const pt=(500+Math.round((tl/tm)*500))*Math.min(cb,5);sc+=pt;tn(523.3,.1,'sine',.25);setTimeout(()=>tn(784,.25,'sine',.3),100);fb(`✅ ถูกต้อง! +${pt}`,'#00e676');}else{cb=0;tn(160,.35,'sawtooth',.25);const m={w:'ขยะเปียก (เขียว)',r:'รีไซเคิล (เหลือง)',g:'ขยะทั่วไป (น้ำเงิน)',h:'ขยะอันตราย (แดง)'};fb(`❌ ผิด! ต้องทิ้ง ${m[x[1]]}`,'#ff1744');}uu();setTimeout(()=>{ii++;ni();},1100);}
+function to(){if(lk)return;lk=1;cb=0;tn(160,.35,'sawtooth',.25);uu();fb('⏰ หมดเวลา!','#ff9100');setTimeout(()=>{ii++;ni();},1100);}
+function fb(t,c){const e=document.getElementById('uf');e.textContent=t;e.style.color=c;e.style.display='flex';setTimeout(()=>e.style.display='none',1000);}
+function uu(){document.getElementById('us').textContent='คะแนน: '+sc.toLocaleString();const c=document.getElementById('uc');if(cb>=2){c.style.display='inline-block';c.textContent='🔥 x'+Math.min(cb,5);}else c.style.display='none';}
